@@ -3,33 +3,54 @@ requires = ["setuptools>=64"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "swiss-knife"
-version = "1.0.0"
+name = "swiss-knife-cli"
+version = "1.1.0"
+description = "Navaja suiza de herramientas CLI: transcribir, convertir, recortar, cifrar y más — 100% local."
 requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Mao Suárez" }]
+readme = "README.md"
+
+# ─── Núcleo: dependencias ligeras presentes en todas las instalaciones ──────────
+# Las herramientas pesadas (whisper, rembg, etc.) viven en extras opcionales.
+# El patrón _require() de cada tool da un mensaje accionable si falta el extra.
 dependencies = [
     "rich>=13.0",
     "Pillow>=10.0.0",
-    "PyPDF2>=3.0.1",
-    "pdf2docx==0.5.8",
     "pyyaml==6.0.1",
+    "tomli-w>=1.0.0",
+    "pypdf>=4.0.0",
     "requests>=2.31.0",
     "beautifulsoup4>=4.12.3",
     "qrcode>=7.4.2",
-    "SpeechRecognition>=3.10.0",
-    "pydub>=0.25.1",
-    "rembg>=2.0.50",
-    "docx2pdf>=0.1.8",
-    "pywin32>=306",
-    "tomli-w>=1.0.0",
     "mcp>=1.0.0",
+    # Específicas de Windows — no se instalan en Linux/macOS (no romperían el install).
+    "pywin32>=306; sys_platform == 'win32'",
+    "docx2pdf>=0.1.8; sys_platform == 'win32'",
+]
+
+# ─── Extras opcionales ──────────────────────────────────────────────────────────
+# Instalar solo lo que se use, p. ej.:  pip install "swiss-knife-cli[transcribe,rembg]"
+[project.optional-dependencies]
+transcribe = ["openai-whisper>=20231117", "SpeechRecognition>=3.10.0", "pydub>=0.25.1"]
+diarize    = ["pyannote.audio>=3.1"]
+rembg      = ["rembg>=2.0.50"]
+pdf        = ["pdf2docx==0.5.8", "pdfminer.six>=20221105"]
+web        = ["trafilatura>=1.6.0"]
+crypto     = ["PyJWT>=2.8.0"]
+all = [
+    "openai-whisper>=20231117", "SpeechRecognition>=3.10.0", "pydub>=0.25.1",
+    "pyannote.audio>=3.1",
+    "rembg>=2.0.50",
+    "pdf2docx==0.5.8", "pdfminer.six>=20221105",
+    "trafilatura>=1.6.0",
+    "PyJWT>=2.8.0",
 ]
 
 [project.scripts]
-knife = "main:main"
-
-[tool.setuptools]
-py-modules = ["main"]
+knife = "swiss_knife.cli:main"
+knife-mcp = "swiss_knife.mcp_server:main"
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["tools*"]
+include = ["swiss_knife*"]

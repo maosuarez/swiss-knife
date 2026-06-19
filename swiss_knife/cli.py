@@ -13,15 +13,17 @@ Uso:
 Herramientas disponibles:
     transcribe      Transcribe audio/video a texto (Whisper · timestamps · diarización · MD)
     rembg           Elimina el fondo de una imagen
-    cripto	    Cifrar un mensaje
+    crypto	    Cifrar/descifrar/codificar un mensaje
     transform	    Convertir archivos (media, docs, JSON/YAML/TOML/CSV)
     clip	    Recortar Audio-Video
     find-dup	    Detectar archivos duplicados
-    img-info	    Muestra metadata de imagenes
+    img-info	    Muestra/elimina metadata de imagenes
     compress	    Comprime imagenes y videos
-    merge-pdf	    Une Pdfs
+    merge-pdf	    Une/divide/extrae paginas de PDFs
     fetch	    Descarga URL con texto limpio
     qr		    Generar codigos QR
+    hash	    Hash de cadenas o archivos
+    password	    Genera contraseñas/passphrases/UUID
 """
 
 import sys
@@ -39,33 +41,35 @@ if hasattr(sys.stderr, "reconfigure"):
 # Añade aquí cada nueva herramienta: "nombre": ("modulo", "descripcion")
 TOOLS: dict[str, tuple[str, str]] = {
     "transcribe": (
-        "tools.transcribe",
+        "swiss_knife.tools.transcribe",
         "Transcribe audio/video a texto (Whisper local · timestamps · diarización · export MD)",
     ),
     "rembg": (
-        "tools.rembg_tool",
+        "swiss_knife.tools.rembg_tool",
         "Elimina el fondo de imágenes (JPG/PNG/WEBP) con IA local",
     ),
     "crypto": (
-        "tools.encryption",
+        "swiss_knife.tools.encryption",
         "Cifrado, descifrado y ataques (César, Vigenere, Afín, Rail Fence, Columnar, Base64)",
     ),
     "transform": (
-        "tools.transform",
+        "swiss_knife.tools.transform",
         "Conversión de archivos: audio, video, docs, y datos (JSON·YAML·TOML·CSV·batch)",
     ),
     "clip": (
-        "tools.clip",
+        "swiss_knife.tools.clip",
         "Recorta audio/video por tiempo sin pérdida de calidad (ffmpeg)",
     ),
     "find-dup": (
-	"tools.find_dup", "Detecta archivos duplicados por hash"
+	"swiss_knife.tools.find_dup", "Detecta archivos duplicados por hash"
     ),
-    "img-info": ("tools.img_info", "Muestra metadata EXIF de imágenes"),
-    "compress": ("tools.compress", "Comprime imágenes y videos"),
-    "merge-pdf": ("tools.merge_pdf", "Une múltiples PDFs"),
-    "fetch": ("tools.fetch", "Descarga una URL como texto limpio"),
-    "qr": ("tools.qr", "Genera códigos QR"),
+    "img-info": ("swiss_knife.tools.img_info", "Muestra metadata EXIF de imágenes"),
+    "compress": ("swiss_knife.tools.compress", "Comprime imágenes y videos"),
+    "merge-pdf": ("swiss_knife.tools.merge_pdf", "Une múltiples PDFs"),
+    "fetch": ("swiss_knife.tools.fetch", "Descarga una URL como texto limpio"),
+    "qr": ("swiss_knife.tools.qr", "Genera códigos QR"),
+    "hash": ("swiss_knife.tools.hash", "Calcula hash de cadenas o archivos (MD5·SHA·BLAKE2)"),
+    "password": ("swiss_knife.tools.password", "Genera contraseñas, passphrases o UUID seguros"),
 }
 
 BANNER = """

@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Swiss Knife MCP Server — exposes knife tools to AI agents via Model Context Protocol."""
 
-import sys
 import base64
 import io
 import json
@@ -9,9 +8,6 @@ import os
 import subprocess
 import tempfile
 from pathlib import Path
-
-# Make tool modules importable
-sys.path.insert(0, str(Path(__file__).parent))
 
 from mcp.server.fastmcp import FastMCP
 from mcp.types import ImageContent, TextContent
@@ -117,7 +113,7 @@ def knife_crypto(text: str, option: str) -> str:
                           html:enc | html:dec
                           jwt:dec
     """
-    from tools.encryption import do_something
+    from swiss_knife.tools.encryption import do_something
 
     try:
         result = do_something(text, option)
@@ -140,16 +136,16 @@ def knife_pdf_merge(files: list[str], output_path: str) -> str:
     if missing:
         return f"Error: files not found — {', '.join(missing)}"
 
-    import PyPDF2  # type: ignore
+    from pypdf import PdfReader, PdfWriter  # type: ignore
 
-    merger = PyPDF2.PdfMerger()
+    writer = PdfWriter()
     for f in files:
-        merger.append(f)
-    merger.write(output_path)
-    merger.close()
+        writer.append(f)
+    writer.write(output_path)
+    writer.close()
 
     out = Path(output_path)
-    reader = PyPDF2.PdfReader(output_path)
+    reader = PdfReader(output_path)
     page_count = len(reader.pages)
     size_kb = out.stat().st_size // 1024
 
@@ -178,9 +174,9 @@ def knife_pdf_split(input_path: str, ranges: str, output_dir: str = "") -> str:
     if not Path(input_path).exists():
         return f"Error: file not found — {input_path}"
 
-    import PyPDF2  # type: ignore
+    from pypdf import PdfReader, PdfWriter  # type: ignore
 
-    reader = PyPDF2.PdfReader(input_path)
+    reader = PdfReader(input_path)
     total = len(reader.pages)
     out_dir = Path(output_dir) if output_dir else Path(input_path).parent
     stem = Path(input_path).stem
@@ -195,7 +191,7 @@ def knife_pdf_split(input_path: str, ranges: str, output_dir: str = "") -> str:
     for chunk in ranges.split(","):
         chunk = chunk.strip()
         pages = parse_range(chunk)
-        writer = PyPDF2.PdfWriter()
+        writer = PdfWriter()
         for p in pages:
             if 0 <= p < total:
                 writer.add_page(reader.pages[p])
@@ -345,5 +341,10 @@ def knife_transcribe(file_path: str) -> str:
     )
 
 
-if __name__ == "__main__":
+def main() -> None:
+    """Punto de entrada del servidor MCP (expuesto como script `knife-mcp`)."""
     mcp.run()
+
+
+if __name__ == "__main__":
+    main()
