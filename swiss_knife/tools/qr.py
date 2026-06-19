@@ -1,33 +1,126 @@
+"""
+qr — Generador de códigos QR
+═══════════════════════════════════════════════════════════════
+Codifica texto, URLs o datos como código QR.
+Sin -o, renderiza en ASCII directamente en la terminal.
+Con -o, guarda una imagen PNG.
+
+Niveles ECC:  L (7%) · M (15%, default) · Q (25%) · H (30%)
+Colores:      nombres CSS o hex (#rrggbb)
+
+Ejemplos:
+    knife qr "https://ejemplo.com"
+    knife qr "texto secreto" -o salida.png
+    knife qr "texto" --ecc H --fg-color "#003366" --bg-color "#ffffcc"
+    knife qr "texto" --size 8 -o qr_pequeno.png
+═══════════════════════════════════════════════════════════════
+"""
+
 import sys
 import argparse
 
 
-def _require(package):
+# ─── Dependencias opcionales ──────────────────────────────────────────────────
+
+def _require(package: str, pip_name: str | None = None):
+    """Importa un módulo o termina con mensaje de error claro."""
     import importlib
     try:
         return importlib.import_module(package)
     except ImportError:
-        print(f"pip install {package}")
+        pip_name = pip_name or package
+        from rich.console import Console
+        Console().print(f"[red]✗ Falta dependencia: '{package}'[/red]")
+        Console().print(f"  Instala con:  [cyan]pip install {pip_name}[/cyan]")
         sys.exit(1)
 
 
-def do_something(text, output=None):
-    qrcode = _require("qrcode")
+# ─── Mapa de niveles de corrección de errores ─────────────────────────────────
 
-    qr = qrcode.make(text)
+_ECC_MAP = None  # Se inicializa al cargar qrcode para no importar en top-level
+
+
+def _get_ecc(nivel: str):
+    """Devuelve la constante qrcode correspondiente al nivel ECC solicitado."""
+    qrcode = _require("qrcode")
+    mapa = {
+        "L": qrcode.constants.ERROR_CORRECT_L,
+        "M": qrcode.constants.ERROR_CORRECT_M,
+        "Q": qrcode.constants.ERROR_CORRECT_Q,
+        "H": qrcode.constants.ERROR_CORRECT_H,
+    }
+    return mapa[nivel.upper()]
+
+
+# ─── Lógica principal ─────────────────────────────────────────────────────────
+
+def generar_qr(text: str, output: str | None, fg_color: str, bg_color: str,
+               ecc: str, size: int) -> None:
+    """Genera el QR: ASCII en terminal o PNG en disco según si se pasa output."""
+    from rich.console import Console
+    console = Console()
+
+    qrcode = _require("qrcode")
+    error_correction = _get_ecc(ecc)
+
+    qr = qrcode.QRCode(
+        error_correction=error_correction,
+        box_size=size,
+        border=4,
+    )
+    qr.add_data(text)
+    qr.make(fit=True)
 
     if output:
-        qr.save(output)
-        return f"Saved: {output}"
+        # Guardar imagen PNG con colores personalizados
+        img = qr.make_image(fill_color=fg_color, back_color=bg_color)
+        img.save(output)
+        console.print(f"[green]✓ QR guardado:[/green] [cyan]{output}[/cyan]")
+        console.print(
+            f"  [yellow]ECC {ecc.upper()} · {fg_color}/{bg_color} · box_size={size}[/yellow]"
+        )
     else:
-        return str(qr)
+        # Renderizar ASCII directamente en la terminal
+        console.print(f"[yellow]QR para:[/yellow] [cyan]{text}[/cyan]")
+        qr.print_ascii(invert=True)
+        console.print(
+            f"[yellow]ECC {ecc.upper()} · usa [/yellow][cyan]-o archivo.png[/cyan]"
+            f"[yellow] para guardar imagen[/yellow]"
+        )
 
+
+# ─── Punto de entrada CLI ─────────────────────────────────────────────────────
 
 def run():
-    parser = argparse.ArgumentParser(description="Generar QR")
-    parser.add_argument("text")
-    parser.add_argument("-o", "--output")
+    parser = argparse.ArgumentParser(
+        description="Genera un código QR en ASCII (terminal) o PNG (con -o).",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog=(
+            "Ejemplos:\n"
+            '  knife qr "https://ejemplo.com"\n'
+            '  knife qr "texto" -o salida.png\n'
+            '  knife qr "texto" --ecc H --fg-color "#003366"\n'
+        ),
+    )
+    parser.add_argument("text", help="Texto, URL o datos a codificar")
+    parser.add_argument("-o", "--output", metavar="FILE",
+                        help="Ruta del archivo PNG de salida (omitir = ASCII en terminal)")
+    parser.add_argument("--fg-color", default="black", metavar="COLOR",
+                        help="Color del módulo (default: black)")
+    parser.add_argument("--bg-color", default="white", metavar="COLOR",
+                        help="Color del fondo (default: white)")
+    parser.add_argument("--ecc", default="M", choices=["L", "M", "Q", "H"],
+                        help="Nivel de corrección de errores L/M/Q/H (default: M)")
+    parser.add_argument("--size", type=int, default=10, metavar="PX",
+                        help="Tamaño de cada módulo en px para PNG (default: 10)")
 
     args = parser.parse_args()
 
-    print(do_something(args.text, args.output))
+    generar_qr(
+        text=args.text,
+        output=args.output,
+        fg_color=args.fg_color,
+        bg_color=args.bg_color,
+        ecc=args.ecc,
+        size=args.size,
+    )

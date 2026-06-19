@@ -4,12 +4,16 @@ from pathlib import Path
 import subprocess
 import shutil
 
+from rich.console import Console
+
+console = Console()
+
 
 # ─── Helpers ─────────────────────────────────────────────────────────────────
 def _require_binary(name):
     if not shutil.which(name):
-        print(f"\033[31m✗ Falta binario: {name}\033[0m")
-        print(f"  Instala con: sudo apt install {name}")
+        console.print(f"[red]✗ Falta binario: {name}[/red]")
+        console.print(f"  Instala con: [cyan]conda install -c conda-forge {name}[/cyan]")
         sys.exit(1)
 
 
@@ -116,14 +120,14 @@ Ejemplos:
     input_path = Path(args.input)
 
     if not input_path.exists():
-        print(f"\033[31m✗ No existe: {input_path}\033[0m")
+        console.print(f"[red]✗ No existe: {input_path}[/red]")
         sys.exit(1)
 
-    print(f"\033[33m⏳ Recortando:\033[0m {input_path.name}")
+    console.print(f"[yellow]⏳ Recortando:[/yellow] {input_path.name}")
 
     try:
         output = do_something(input_path, args.start, args.end, args)
-        print(f"\033[32m✓ Clip generado:\033[0m {output}")
+        console.print(f"[green]✓ Clip generado:[/green] {output}")
     except Exception as e:
-        print(f"\033[31m✗ Error:\033[0m {str(e)}")
+        console.print(f"[red]✗ Error:[/red] {str(e)}")
         sys.exit(1)

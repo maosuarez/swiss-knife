@@ -24,6 +24,7 @@ import argparse
 from pathlib import Path
 import base64
 import string
+import math
 import urllib.parse
 import html as html_module
 from itertools import permutations
@@ -106,11 +107,13 @@ def modinv(a, m):
 
 
 def affine(text, a, b, decrypt=False):
+    # 'a' debe ser coprimo con 26 para que el cifrado sea invertible
+    if math.gcd(a, 26) != 1:
+        return f"Error afín: 'a'={a} no es coprimo con 26. Valores válidos: 1,3,5,7,9,11,15,17,19,21,23,25"
     result = ""
     if decrypt:
         inv = modinv(a, 26)
-        if inv is None:
-            return "No inverso modular"
+        # inv nunca será None aquí porque ya validamos gcd(a,26)==1 arriba
     for c in text:
         if c.isalpha():
             x = ord(c.lower()) - ord('a')
@@ -158,24 +161,34 @@ def rail_fence(text, rails, decrypt=False):
 # --- Columnar ---
 def columnar(text, key, decrypt=False):
     key_order = sorted(range(len(key)), key=lambda k: key[k])
+    n_cols = len(key)
 
     if decrypt:
-        n_cols = len(key)
-        n_rows = len(text) // n_cols
+        n_rows = math.ceil(len(text) / n_cols)
+        # Algunas columnas tienen una fila menos si len(text) no es múltiplo de n_cols
+        n_long_cols = len(text) % n_cols  # columnas con n_rows filas
+        # Si n_long_cols == 0, todas las columnas tienen n_rows filas
         grid = [''] * n_cols
         idx = 0
         for i in key_order:
-            grid[i] = text[idx:idx+n_rows]
-            idx += n_rows
+            # Columnas cuyo índice original (posición en key_order) es menor
+            # que n_long_cols tienen una fila extra
+            col_pos = key_order.index(i)  # posición ordenada de esta columna
+            if n_long_cols == 0 or col_pos < n_long_cols:
+                col_len = n_rows
+            else:
+                col_len = n_rows - 1
+            grid[i] = text[idx:idx + col_len]
+            idx += col_len
 
         result = ""
         for r in range(n_rows):
             for c in range(n_cols):
-                result += grid[c][r]
+                if r < len(grid[c]):
+                    result += grid[c][r]
         return result
 
-    n_cols = len(key)
-    n_rows = -(-len(text) // n_cols)
+    n_rows = math.ceil(len(text) / n_cols)
     padded = text.ljust(n_rows * n_cols, 'X')
 
     grid = [padded[i:i+n_cols] for i in range(0, len(padded), n_cols)]
@@ -196,62 +209,75 @@ def do_something(input_data, option: str) -> str:
     else:
         text = input_data
 
-    algo, mode, *params = option.split(":")
+    try:
+        parts = option.split(":")
+        if len(parts) < 2:
+            return "Algoritmo o modo no soportado"
+        algo, mode, *params = parts
 
-    if algo == "caesar":
-        if mode == "enc":
-            return caesar(text, int(params[0]))
-        elif mode == "dec":
-            return caesar(text, int(params[0]), True)
-        elif mode == "brute":
-            return caesar_bruteforce(text)
+        if algo == "caesar":
+            if mode == "enc":
+                return caesar(text, int(params[0]))
+            elif mode == "dec":
+                return caesar(text, int(params[0]), True)
+            elif mode == "brute":
+                return caesar_bruteforce(text)
 
-    elif algo == "vigenere":
-        if mode == "enc":
-            return vigenere(text, params[0])
-        elif mode == "dec":
-            return vigenere(text, params[0], True)
-        elif mode == "dict":
-            return vigenere_dict_attack(text, params[0])
+        elif algo == "vigenere":
+            if mode == "enc":
+                return vigenere(text, params[0])
+            elif mode == "dec":
+                return vigenere(text, params[0], True)
+            elif mode == "dict":
+                return vigenere_dict_attack(text, params[0])
 
-    elif algo == "base64":
-        return b64(text, decrypt=(mode == "dec"))
+        elif algo == "base64":
+            return b64(text, decrypt=(mode == "dec"))
 
-    elif algo == "affine":
-        a, b = int(params[0]), int(params[1])
-        return affine(text, a, b, decrypt=(mode == "dec"))
+        elif algo == "affine":
+            if len(params) < 2:
+                return "Affine requiere dos parámetros: --option affine:enc:<a>:<b>"
+            a, b = int(params[0]), int(params[1])
+            return affine(text, a, b, decrypt=(mode == "dec"))
 
-    elif algo == "rail":
-        rails = int(params[0])
-        return rail_fence(text, rails, decrypt=(mode == "dec"))
+        elif algo == "rail":
+            if not params:
+                return "Rail Fence requiere el número de rieles: --option rail:enc:<rieles>"
+            rails = int(params[0])
+            return rail_fence(text, rails, decrypt=(mode == "dec"))
 
-    elif algo == "columnar":
-        key = params[0]
-        return columnar(text, key, decrypt=(mode == "dec"))
+        elif algo == "columnar":
+            if not params:
+                return "Columnar requiere una clave: --option columnar:enc:<clave>"
+            key = params[0]
+            return columnar(text, key, decrypt=(mode == "dec"))
 
-    elif algo == "url":
-        if mode == "enc":
-            return urllib.parse.quote(text, safe="")
-        elif mode == "dec":
-            return urllib.parse.unquote(text)
+        elif algo == "url":
+            if mode == "enc":
+                return urllib.parse.quote(text, safe="")
+            elif mode == "dec":
+                return urllib.parse.unquote(text)
 
-    elif algo == "html":
-        if mode == "enc":
-            return html_module.escape(text)
-        elif mode == "dec":
-            return html_module.unescape(text)
+        elif algo == "html":
+            if mode == "enc":
+                return html_module.escape(text)
+            elif mode == "dec":
+                return html_module.unescape(text)
 
-    elif algo == "jwt":
-        jwt = _require("jwt", "PyJWT")
-        try:
-            header = jwt.get_unverified_header(text)
-            payload = jwt.decode(text, options={"verify_signature": False})
-            return (
-                f"Header:\n{__import__('json').dumps(header, indent=2)}\n\n"
-                f"Payload:\n{__import__('json').dumps(payload, indent=2, default=str)}"
-            )
-        except Exception as e:
-            return f"JWT inválido: {e}"
+        elif algo == "jwt":
+            jwt = _require("jwt", "PyJWT")
+            try:
+                header = jwt.get_unverified_header(text)
+                payload = jwt.decode(text, options={"verify_signature": False})
+                return (
+                    f"Header:\n{__import__('json').dumps(header, indent=2)}\n\n"
+                    f"Payload:\n{__import__('json').dumps(payload, indent=2, default=str)}"
+                )
+            except Exception as e:
+                return f"JWT inválido: {e}"
+
+    except (IndexError, ValueError) as e:
+        return f"Algoritmo o modo no soportado: parámetros incorrectos ({e})"
 
     return "Algoritmo o modo no soportado"
 
