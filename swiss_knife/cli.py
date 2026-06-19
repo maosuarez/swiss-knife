@@ -31,6 +31,8 @@ import argparse
 import importlib
 from pathlib import Path
 
+from swiss_knife import __version__
+
 # Windows cp1252 no puede encodear box-drawing ni emoji — forzar UTF-8
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -72,9 +74,9 @@ TOOLS: dict[str, tuple[str, str]] = {
     "password": ("swiss_knife.tools.password", "Genera contraseñas, passphrases o UUID seguros"),
 }
 
-BANNER = """
+BANNER = f"""
 \033[33m╔══════════════════════════════════════════════════╗
-║            🔪  Swiss Knife CLI  v1.0             ║
+║            🔪  Swiss Knife CLI  v{__version__}            ║
 ╚══════════════════════════════════════════════════╝\033[0m
 """
 
@@ -118,7 +120,7 @@ def main() -> None:
 
     # --version
     if sys.argv[1] in ("--version", "-v"):
-        print("Swiss Knife CLI v1.0")
+        print(f"Swiss Knife CLI v{__version__}")
         sys.exit(0)
 
     tool_name = sys.argv[1]
