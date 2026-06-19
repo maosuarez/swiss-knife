@@ -2,10 +2,10 @@
 🛠️ TEMPLATE — Nueva herramienta para Swiss Knife
 ═══════════════════════════════════════════════════════════════
 Instrucciones:
-  1. Copia este archivo como tools/<nombre>.py
-  2. Agrega la entrada en el dict TOOLS de main.py:
-       "nombre": ("tools.<nombre>", "descripción corta"),
-  3. Agrega dependencias a requirements.txt si es necesario.
+  1. Copia este archivo como swiss_knife/tools/<nombre>.py
+  2. Agrega la entrada en el dict TOOLS de swiss_knife/cli.py:
+       "nombre": ("swiss_knife.tools.<nombre>", "descripción corta"),
+  3. Agrega dependencias a pyproject.toml si es necesario (core o extra opcional).
   4. Implementa la lógica en run().
 
 El contrato mínimo es: exponer una función run() sin argumentos.

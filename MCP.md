@@ -288,7 +288,7 @@ async def knife_qr(content: str, format: str = "png", ...) -> list:
   "mcpServers": {
     "swiss-knife": {
       "command": "python",
-      "args": ["C:/Users/maosu/Programas/swiss-knife/knife_mcp_server.py"],
+      "args": ["C:/Users/maosu/Programas/swiss-knife/swiss_knife/mcp_server.py"],
       "env": {
         "CONDA_PREFIX": "C:/Users/maosu/miniconda3/envs/tools-env"
       }
@@ -305,7 +305,7 @@ async def knife_qr(content: str, format: str = "png", ...) -> list:
     "swiss-knife": {
       "command": "conda",
       "args": ["run", "-n", "tools-env", "python",
-               "C:/Users/maosu/Programas/swiss-knife/knife_mcp_server.py"]
+               "C:/Users/maosu/Programas/swiss-knife/swiss_knife/mcp_server.py"]
     }
   }
 }

@@ -24,31 +24,36 @@ CLI modular tipo "navaja suiza" para Windows nativo. Centraliza herramientas de 
 
 ```
 swiss-knife/
-├── main.py              # Dispatcher central — registra y despacha herramientas
-├── pyproject.toml       # Definición de proyecto y punto de entrada CLI (knife)
+├── pyproject.toml           # Definición de proyecto y puntos de entrada (knife, knife-mcp)
 ├── scripts/
-│   ├── setup.ps1        # Instalador Windows: conda env, binarios, pip install -e .
-│   └── setup.sh         # [Congelado] Instalador WSL/Linux histórico (no mantenido)
-└── tools/
-    ├── _template.py     # Plantilla para nuevas herramientas
-    ├── transcribe.py    # Audio → texto (Google Speech, chunked)
-    ├── rembg_tool.py    # Eliminación de fondo (U2Net, local)
-    ├── encryption.py    # Cifrado clásico (César, Vigenère, Afín, Rail Fence, Columnar, Base64)
-    ├── convert.py       # Conversor multipropósito (audio, video, docs, datos, markup)
-    ├── clip.py          # Recorte de audio/video sin pérdida (ffmpeg stream copy)
-    ├── compress.py      # Compresión de imágenes (Pillow) y video (libx265)
-    ├── merge_pdf.py     # Unión de PDFs (PyPDF2)
-    ├── fetch.py         # Descarga de URL como texto limpio (BS4)
-    ├── find_dup.py      # Detección de duplicados por hash SHA-256
-    ├── img_info.py      # Extracción de metadata EXIF (Pillow)
-    └── qr.py            # Generación de códigos QR
+│   ├── setup.ps1            # Instalador Windows: conda env, binarios, pip install -e .
+│   └── setup.sh            # [Congelado] Instalador WSL/Linux histórico (no mantenido)
+└── swiss_knife/             # Paquete Python instalable
+    ├── __init__.py
+    ├── cli.py               # Dispatcher central — registra y despacha herramientas
+    ├── mcp_server.py        # Servidor MCP — expone tools a agentes IA (script knife-mcp)
+    └── tools/
+        ├── _template.py     # Plantilla para nuevas herramientas
+        ├── transcribe.py    # Audio → texto (Whisper local / Google Speech, chunked)
+        ├── rembg_tool.py    # Eliminación de fondo (U2Net, local · --batch)
+        ├── encryption.py    # Cifrado clásico + codificación (base64/url/html/jwt)
+        ├── transform.py     # Conversor multipropósito (audio, video, docs, datos, markup)
+        ├── clip.py          # Recorte de audio/video sin pérdida (ffmpeg stream copy)
+        ├── compress.py      # Compresión de imágenes (Pillow/oxipng) y video (libx265)
+        ├── merge_pdf.py     # Unión/división/extracción de PDFs (pypdf)
+        ├── fetch.py         # Descarga de URL como texto limpio (BS4 / trafilatura)
+        ├── find_dup.py      # Detección de duplicados (pre-filtro por tamaño + SHA-256)
+        ├── img_info.py      # Lectura/strip de metadata EXIF (Pillow)
+        ├── qr.py            # Generación de códigos QR (ASCII / PNG)
+        ├── hash.py          # Hash de cadenas y archivos (MD5/SHA/BLAKE2)
+        └── password.py      # Generador seguro de contraseñas/passphrases/UUID
 ```
 
-**Punto de entrada CLI:** `pyproject.toml` define `[project.scripts] knife = "main:main"`. Se instala con `pip install -e .` en el conda env `tools-env`. El ejecutable `knife.exe` se coloca en `tools-env\Scripts\` y está disponible globalmente cuando el env está activo. Opcionalmente, agregar `C:\Users\maosu\miniconda3\envs\tools-env\Scripts` al PATH del usuario para usar `knife` sin activar el env. El bootstrap completo está en `scripts/setup.ps1`.
+**Punto de entrada CLI:** `pyproject.toml` define `[project.scripts] knife = "swiss_knife.cli:main"` (y `knife-mcp = "swiss_knife.mcp_server:main"` para el servidor MCP). Se instala con `pip install -e .` en el conda env `tools-env`. El ejecutable `knife.exe` se coloca en `tools-env\Scripts\` y está disponible globalmente cuando el env está activo. Opcionalmente, agregar `C:\Users\maosu\miniconda3\envs\tools-env\Scripts` al PATH del usuario para usar `knife` sin activar el env. El bootstrap completo está en `scripts/setup.ps1`.
 
-**Patrón de extensión:** cada herramienta expone exactamente una función `run()` sin argumentos. Lee sus propios args desde `sys.argv` con `argparse`. El dispatcher en `main.py` reemplaza `sys.argv[0]` antes de delegar.
+**Patrón de extensión:** cada herramienta expone exactamente una función `run()` sin argumentos. Lee sus propios args desde `sys.argv` con `argparse`. El dispatcher en `swiss_knife/cli.py` reemplaza `sys.argv[0]` antes de delegar.
 
-**Registro de herramientas:** dict `TOOLS` en `main.py` → `"nombre": ("tools.modulo", "descripción")`. Añadir una herramienta nueva requiere: crear `tools/<nombre>.py`, agregar entrada en `TOOLS`, y declarar dependencias en `pyproject.toml` (o `requirements.txt` si aplica).
+**Registro de herramientas:** dict `TOOLS` en `swiss_knife/cli.py` → `"nombre": ("swiss_knife.tools.modulo", "descripción")`. Añadir una herramienta nueva requiere: crear `swiss_knife/tools/<nombre>.py`, agregar entrada en `TOOLS`, y declarar dependencias en `pyproject.toml` (en `dependencies` si es ligera, o en un extra de `optional-dependencies` si es pesada/opcional).
 
 ## Convenciones
 
@@ -70,7 +75,7 @@ swiss-knife/
 - No crear CLIs anidados ni subcomandos con subparsers; cada tool es autónoma
 - `transcribe.py` usa Google Speech gratuito — requiere internet y tiene límite de ~60s por chunk; por eso el chunking automático
 - `rembg` descarga el modelo U2Net en el primer uso (~170 MB)
-- No modificar `main.py` para lógica de negocio; solo para registro en `TOOLS`
+- No modificar `swiss_knife/cli.py` para lógica de negocio; solo para registro en `TOOLS`
 
 ## Contexto de negocio
 

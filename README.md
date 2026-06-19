@@ -28,11 +28,17 @@ conda activate tools-env
 conda install -c conda-forge ffmpeg pandoc
 
 # 3. Install Swiss Knife in editable mode
+#    Core only (qr, crypto, transform-data, merge-pdf, fetch, img-info, find-dup):
 pip install -e .
+#    Or with optional heavy features (pick what you need):
+pip install -e ".[transcribe,rembg]"   # selective
+pip install -e ".[all]"                # everything
 
 # 4. Verify installation
 knife --list
 ```
+
+> **Optional extras** keep the core install light. Each tool tells you which extra to install if a dependency is missing. Available extras: `transcribe`, `diarize`, `rembg`, `pdf`, `web`, `crypto`, `all`.
 
 The `knife` command is now available in your PowerShell terminal when the `tools-env` environment is active.
 
@@ -58,16 +64,18 @@ knife clip video.mp4 --start 00:30 --end 01:45
 | Tool | Purpose | Example |
 |------|---------|---------|
 | **transcribe** | Audio/video to text with timestamps and speaker diarization | `knife transcribe meeting.mp4 --output transcript.md` |
-| **rembg** | Remove image backgrounds using local AI | `knife rembg photo.jpg` |
-| **crypto** | Encrypt/decrypt with classic ciphers | `knife crypto --encrypt "hello" --cipher caesar --key 3` |
-| **convert** | Convert documents, audio, video, images, and data formats | `knife convert doc.docx --to pdf` |
+| **rembg** | Remove image backgrounds using local AI (batch supported) | `knife rembg ./fotos --batch` |
+| **crypto** | Encrypt/decrypt/encode text (classic ciphers + base64/url/html/jwt) | `knife crypto "HELLO" --option caesar:enc:3` |
+| **transform** | Convert documents, audio, video, and data formats (JSON·YAML·TOML·CSV) | `knife transform doc.docx --to pdf` |
 | **clip** | Lossless audio/video trimming by timestamp | `knife clip video.mp4 --start 00:30 --end 01:45` |
-| **compress** | Compress images and videos | `knife compress video.mp4 --quality medium` |
-| **merge-pdf** | Combine multiple PDF files | `knife merge-pdf file1.pdf file2.pdf --output merged.pdf` |
-| **fetch** | Download a URL as clean plain text | `knife fetch https://example.com --output page.txt` |
-| **find-dup** | Detect duplicate files by SHA-256 hash | `knife find-dup ./documents` |
-| **img-info** | Extract EXIF metadata from images | `knife img-info photo.jpg` |
-| **qr** | Generate QR codes | `knife qr "https://example.com" --output code.png` |
+| **compress** | Compress images and videos with before/after report | `knife compress video.mp4 --quality 80` |
+| **merge-pdf** | Merge, split, extract, or delete PDF pages | `knife merge-pdf a.pdf b.pdf -o merged.pdf` |
+| **fetch** | Download a URL as clean plain text or readable article | `knife fetch https://example.com -o page.txt` |
+| **find-dup** | Detect duplicate files (size pre-filter + SHA-256) | `knife find-dup ./documents` |
+| **img-info** | Read EXIF/GPS metadata or strip it for privacy | `knife img-info photo.jpg --strip` |
+| **qr** | Generate QR codes (ASCII in terminal or PNG) | `knife qr "https://example.com" -o code.png` |
+| **hash** | Hash strings or files (MD5/SHA/BLAKE2) with integrity check | `knife hash file.iso --algo sha256` |
+| **password** | Generate secure passwords, passphrases, or UUIDs | `knife password --length 24` |
 
 ---
 
@@ -87,20 +95,23 @@ knife clip video.mp4 --start 00:30 --end 01:45
 Swiss Knife follows a modular dispatcher pattern:
 
 ```
-knife (main CLI entry point in main.py)
-├── tools/
-│   ├── transcribe.py
-│   ├── rembg_tool.py
-│   ├── encryption.py
-│   ├── convert.py
-│   ├── clip.py
-│   ├── compress.py
-│   ├── merge_pdf.py
-│   ├── fetch.py
-│   ├── find_dup.py
-│   ├── img_info.py
-│   └── qr.py
-└── pyproject.toml (defines entry point: knife = "main:main")
+swiss_knife/ (installable package)
+├── cli.py (CLI entry point — knife = "swiss_knife.cli:main")
+├── mcp_server.py (MCP server — knife-mcp = "swiss_knife.mcp_server:main")
+└── tools/
+    ├── transcribe.py
+    ├── rembg_tool.py
+    ├── encryption.py
+    ├── transform.py
+    ├── clip.py
+    ├── compress.py
+    ├── merge_pdf.py
+    ├── fetch.py
+    ├── find_dup.py
+    ├── img_info.py
+    ├── qr.py
+    ├── hash.py
+    └── password.py
 ```
 
 Each tool is a **standalone Python module** that:

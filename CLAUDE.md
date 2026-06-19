@@ -5,7 +5,7 @@ See context.md for full project context.
 La suite se ha migrado de **WSL/Ubuntu a Windows 11 nativo**. Los cambios clave que afectan las tareas:
 
 - **Target**: Windows Terminal / PowerShell, no WSL. Python está en conda env `tools-env` (Python 3.11.15).
-- **Punto de entrada CLI**: `pyproject.toml` con `[project.scripts] knife = "main:main"`. Se instala con `pip install -e .` en el env conda.
+- **Punto de entrada CLI**: `pyproject.toml` con `[project.scripts] knife = "swiss_knife.cli:main"` (paquete `swiss_knife`). Se instala con `pip install -e .` en el env conda. Extras opcionales para deps pesadas: `pip install -e ".[all]"`.
 - **Binarios de sistema**: ffmpeg, pandoc viven en el env conda (`tools-env`), instalados vía `conda install -c conda-forge` — no son binarios globales.
 - **Visual output**: Rich (`console.print()` con estilos) es la nueva norma. Migración de ANSI escape codes sucede tool-by-tool. Estilos: `yellow` = progreso, `green` = éxito, `red` = error, `cyan` = info.
 - **Mensajes `_require()`**: deben referenciar `conda install -c conda-forge` o `pip install`, no `sudo apt install`.
@@ -25,11 +25,11 @@ Este es un proyecto de herramientas CLI. El agente asiste en la extensión, refa
 
 Secuencia obligatoria:
 
-1. Usar `tools/_template.py` como base — no inventar estructura propia
+1. Usar `swiss_knife/tools/_template.py` como base — no inventar estructura propia
 2. Implementar `run()` + lógica interna separada en función(es) nombradas
 3. Seguir patrón `_require()` para dependencias opcionales
-4. Registrar en `TOOLS` de `main.py`
-5. Agregar dependencias a `requirements.txt` si aplica
+4. Registrar en `TOOLS` de `swiss_knife/cli.py`
+5. Agregar dependencias a `pyproject.toml` si aplica (core o extra opcional)
 
 No generar código hasta que el usuario confirme la firma del CLI (args, flags, output esperado).
 
@@ -46,7 +46,7 @@ Al mejorar una herramienta:
 
 - No modificar más de un archivo por tarea salvo que sea necesario estructuralmente
 - No agregar dependencias de sistema sin mencionarlo explícitamente
-- No cambiar el patrón de registro en `main.py` — es intencional
+- No cambiar el patrón de registro en `swiss_knife/cli.py` — es intencional
 - No agregar logging, tests ni CI sin que se pida
 
 ## Qué NO hacer
