@@ -10,8 +10,10 @@ Modelos:            u2net (default), u2net_human_seg, isnet-general-use
 Ejemplos:
     knife rembg foto.jpg
     knife rembg foto.jpg --output sin_fondo.png
+    knife rembg foto.jpg foto2.jpg foto3.jpg
     knife rembg foto.jpg --model u2net_human_seg
-    knife rembg *.jpg --batch
+    knife rembg carpeta/ --batch
+    knife rembg --list-models
 ═══════════════════════════════════════════════════════════════
 """
 
@@ -66,6 +68,22 @@ def process_file(input_path: Path, output_path: Path | None, model: str) -> Path
     return output_path
 
 
+def collect_images_from_dir(directory: Path) -> list[Path]:
+    """Devuelve todas las imágenes con extensión soportada dentro de un directorio."""
+    found = []
+    for ext in SUPPORTED_INPUT:
+        found.extend(directory.glob(f"*{ext}"))
+        found.extend(directory.glob(f"*{ext.upper()}"))
+    # Eliminar duplicados manteniendo orden
+    seen = set()
+    result = []
+    for p in sorted(found):
+        if p not in seen:
+            seen.add(p)
+            result.append(p)
+    return result
+
+
 def run() -> None:
     parser = argparse.ArgumentParser(
         prog="knife rembg",
@@ -75,8 +93,8 @@ def run() -> None:
 
     parser.add_argument(
         "images",
-        nargs="+",
-        help="Imagen(es) de entrada",
+        nargs="*",
+        help="Imagen(es) de entrada o carpeta (con --batch)",
     )
     parser.add_argument(
         "--output", "-o",
@@ -87,12 +105,20 @@ def run() -> None:
         "--model", "-m",
         default="u2net",
         choices=list(MODELS.keys()),
-        help=f"Modelo a usar (default: u2net)",
+        help="Modelo a usar (default: u2net)",
     )
     parser.add_argument(
         "--list-models",
         action="store_true",
         help="Muestra los modelos disponibles",
+    )
+    parser.add_argument(
+        "--batch",
+        action="store_true",
+        help=(
+            "Modo batch: procesa todas las imágenes soportadas dentro de una carpeta. "
+            "Útil en Windows donde PowerShell no expande globs (*.jpg)."
+        ),
     )
 
     args = parser.parse_args()
@@ -105,15 +131,54 @@ def run() -> None:
         print()
         return
 
-    images = [Path(p) for p in args.images]
+    if not args.images:
+        parser.error("Se requiere al menos una imagen o carpeta.")
 
-    if args.output and len(images) > 1:
-        print("\033[31m✗ --output solo puede usarse con una imagen a la vez.\033[0m")
-        sys.exit(1)
+    # Recopilar imágenes según el modo
+    if args.batch:
+        # Con --batch el argumento puede ser una o más carpetas (o la carpeta actual)
+        all_images: list[Path] = []
+        for entry in args.images:
+            p = Path(entry)
+            if p.is_dir():
+                found = collect_images_from_dir(p)
+                if not found:
+                    print(f"\033[33m⚠ Sin imágenes soportadas en: {p}\033[0m")
+                all_images.extend(found)
+            elif p.is_file():
+                # Archivo individual pasado junto con --batch: procesarlo igual
+                all_images.append(p)
+            else:
+                print(f"\033[33m⚠ No encontrado, saltando: {p}\033[0m")
 
-    for img_path in images:
-        if not img_path.exists():
-            print(f"\033[33m⚠ No encontrado, saltando: {img_path}\033[0m")
-            continue
-        out = Path(args.output) if args.output else None
-        process_file(img_path, out, args.model)
+        if not all_images:
+            print("\033[31m✗ No se encontraron imágenes para procesar.\033[0m")
+            sys.exit(1)
+
+        if args.output:
+            print("\033[31m✗ --output no puede usarse en modo --batch.\033[0m")
+            sys.exit(1)
+
+        print(f"\033[36mℹ Modo batch: {len(all_images)} imagen(es) encontradas.\033[0m\n")
+        for img_path in all_images:
+            process_file(img_path, None, args.model)
+
+    else:
+        # Modo normal: lista de archivos individuales
+        images = [Path(p) for p in args.images]
+
+        # Si el único argumento es un directorio sin --batch, sugerir --batch
+        if len(images) == 1 and images[0].is_dir():
+            print(f"\033[31m✗ '{images[0]}' es un directorio. Usa --batch para procesar carpetas.\033[0m")
+            sys.exit(1)
+
+        if args.output and len(images) > 1:
+            print("\033[31m✗ --output solo puede usarse con una imagen a la vez.\033[0m")
+            sys.exit(1)
+
+        for img_path in images:
+            if not img_path.exists():
+                print(f"\033[33m⚠ No encontrado, saltando: {img_path}\033[0m")
+                continue
+            out = Path(args.output) if args.output else None
+            process_file(img_path, out, args.model)
