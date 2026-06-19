@@ -177,6 +177,10 @@ def _convert_yaml_json(input_path: Path, output: Path) -> Path:
 def _convert_json_toml(input_path: Path, output: Path) -> Path:
     tomli_w = _require("tomli_w", "tomli-w")
     data = json.loads(input_path.read_text(encoding="utf-8"))
+    # TOML exige una tabla en la raíz: una lista de objetos se envuelve en
+    # 'rows' (consistente con csv→toml y reversible con toml→csv).
+    if isinstance(data, list):
+        data = {"rows": data}
     output.write_bytes(tomli_w.dumps(data).encode())
     return output
 
@@ -191,6 +195,8 @@ def _convert_yaml_toml(input_path: Path, output: Path) -> Path:
     yaml = _require("yaml", "pyyaml")
     tomli_w = _require("tomli_w", "tomli-w")
     data = yaml.safe_load(input_path.read_text(encoding="utf-8"))
+    if isinstance(data, list):
+        data = {"rows": data}
     output.write_bytes(tomli_w.dumps(data).encode())
     return output
 
