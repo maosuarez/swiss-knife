@@ -31,8 +31,4 @@ jobs:
       run: knife --list
 
     - name: Check Python syntax
-      run: python -m py_compile swiss_knife/cli.py swiss_knife/mcp_server.py
-
-    - name: Compile all tools
-      run: |
-        python -m py_compile swiss_knife/tools/*.py
+      run: python -m compileall -q swiss_knife
