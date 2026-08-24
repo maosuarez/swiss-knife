@@ -1,0 +1,53 @@
+schema: spec-driven
+
+# Project context (optional)
+# This is shown to AI when creating artifacts.
+context: |
+  **Project:** Swiss Knife CLI — modular tool suite for Windows 11
+
+  **Tech Stack:** Python 3.11, conda env (tools-env), Windows PowerShell/Terminal
+  System binaries: ffmpeg, pandoc, LibreOffice (installed via conda, not global)
+
+  **Architecture:** Dispatcher pattern (cli.py) + standalone tool modules (tools/*.py)
+  Each tool: independent run() function, owns argparse, no shared state
+
+  **Code & Docs:** Spanish (comments, docstrings, variable names); English for external lib references
+
+  **Visual Output:** Rich console output with color conventions:
+  - yellow: progress/processing
+  - green: success/completion
+  - red: errors
+  - cyan: info/file paths
+
+  **Dependencies:** Optional dependency pattern — each tool uses _require(package, pip_name) to fail gracefully
+
+  **Conventions:**
+  - No nested subcommands; all via top-level flags
+  - Generated files use descriptive suffixes (_nobg, _clip, _compressed)
+  - No shared utility modules; duplicate code rather than couple tools
+  - No logging, tests, or CI unless explicitly requested
+  - Tool registration: template → run() → TOOLS dict → pyproject.toml
+
+  **Source of Truth:** openspec/specs/ for all system behavior specifications
+
+# Per-artifact rules (optional)
+# Add custom rules for specific artifacts.
+# Example:
+#   rules:
+#     proposal:
+#       - Keep proposals under 500 words
+#       - Always include a "Non-goals" section
+#     tasks:
+#       - Break tasks into chunks of max 2 hours
+
+# Per-operation guidance (optional)
+# Add advisory guidance for how apply and archive work should be conducted.
+# This is separate from artifact rules above.
+# Example:
+#   operations:
+#     apply:
+#       guidance:
+#         - Keep test summaries concise
+#     archive:
+#       guidance:
+#         - Summarize the archive outcome before finishing

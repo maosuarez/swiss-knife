@@ -19,7 +19,7 @@ Swiss Knife requires **Python 3.11+** and **conda** (for system dependencies lik
 
 ```powershell
 # 1. Clone the repository
-git clone https://github.com/yourusername/swiss-knife.git
+git clone https://github.com/maosuarez/swiss-knife.git
 cd swiss-knife
 
 # 2. Create a conda environment with system dependencies
@@ -131,7 +131,7 @@ This design ensures tools are independent, testable, and easy to add or modify w
 Follow the same steps as installation, but clone your fork instead:
 
 ```powershell
-git clone https://github.com/yourusername/swiss-knife.git
+git clone https://github.com/maosuarez/swiss-knife.git
 cd swiss-knife
 conda create -n tools-env python=3.11
 conda activate tools-env
@@ -205,4 +205,4 @@ Swiss Knife builds on excellent open-source libraries:
 
 ---
 
-**Questions?** Open an [issue](https://github.com/yourusername/swiss-knife/issues) or start a [discussion](https://github.com/yourusername/swiss-knife/discussions).
+**Questions?** Open an [issue](https://github.com/maosuarez/swiss-knife/issues) or start a [discussion](https://github.com/maosuarez/swiss-knife/discussions).

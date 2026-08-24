@@ -11,7 +11,11 @@ Swiss Knife is built on simplicity:
 - **Windows Native** — Swiss Knife is optimized for Windows PowerShell and Windows Terminal.
 - **Terminal-Only** — Rich visual feedback, no GUIs.
 
-When contributing, keep these principles in mind. If you're unsure whether a feature aligns with Swiss Knife's philosophy, open an [issue](https://github.com/yourusername/swiss-knife/issues) to discuss first.
+When contributing, keep these principles in mind. If you're unsure whether a feature aligns with Swiss Knife's philosophy, open an [issue](https://github.com/maosuarez/swiss-knife/issues) to discuss first.
+
+### Community Standards
+
+We are committed to providing a welcoming and inspiring community for all. Please read and adhere to our [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ---
 
@@ -26,7 +30,7 @@ When contributing, keep these principles in mind. If you're unsure whether a fea
 ### Step 1: Clone and Navigate
 
 ```powershell
-git clone https://github.com/yourusername/swiss-knife.git
+git clone https://github.com/maosuarez/swiss-knife.git
 cd swiss-knife
 ```
 
@@ -446,8 +450,8 @@ If you're looking for something to work on, here are some ideas:
 
 ## Questions or Issues?
 
-- **Questions?** Open a [discussion](https://github.com/yourusername/swiss-knife/discussions).
-- **Bug report?** Open an [issue](https://github.com/yourusername/swiss-knife/issues).
+- **Questions?** Open a [discussion](https://github.com/maosuarez/swiss-knife/discussions).
+- **Bug report?** Open an [issue](https://github.com/maosuarez/swiss-knife/issues).
 - **Security issue?** See [SECURITY.md](SECURITY.md).
 
 ---
