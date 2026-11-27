@@ -30,20 +30,19 @@ All terminal output follows these color standards:
 
 Each tool imports Rich locally: `from rich.console import Console; console = Console()` and uses these styles consistently.
 
-### Optional Dependency Pattern (_require)
+### Optional Dependency Pattern (swiss_knife.core.deps)
 
-Every tool that uses optional dependencies must use the `_require()` helper pattern. When a dependency is missing:
+Every tool that uses optional dependencies or external binaries must declare them at the top of the file in `DEPENDENCIAS` and/or `BINARIOS` constants and resolve them with `require()` / `require_binary()` from `swiss_knife.core.deps`:
 
 ```python
-def _require(package: str, pip_name: str | None = None):
-    import importlib
-    try:
-        return importlib.import_module(package)
-    except ImportError:
-        pip_name = pip_name or package
-        print(f"\033[31m✗ Falta dependencia: '{package}'\033[0m")
-        print(f"  Instala con:  pip install {pip_name}")  # or conda install -c conda-forge
-        sys.exit(1)
+from swiss_knife.core.deps import require, require_binary
+
+DEPENDENCIAS = {
+    "qrcode": "qrcode",
+}
+BINARIOS = {
+    "ffmpeg": "conda install -c conda-forge ffmpeg",
+}
 ```
 
 Error messages must reference the correct installation method (conda vs pip).
@@ -53,9 +52,9 @@ Error messages must reference the correct installation method (conda vs pip).
 To add a new tool:
 
 1. Copy `swiss_knife/tools/_template.py` as your new `swiss_knife/tools/<name>.py`
-2. Implement `run()` function with argparse (no dependencies in top-level imports)
+2. Declare `DEPENDENCIAS` / `BINARIOS` constants at the top and implement `run()` with argparse (no heavy dependencies in top-level imports)
 3. Implement core logic in separate named functions
-4. Use `_require()` for optional dependencies
+4. Use `require()` / `require_binary()` from `swiss_knife.core.deps` for optional dependencies and external binaries
 5. Add entry to `TOOLS` dict in `swiss_knife/cli.py`: `"name": ("swiss_knife.tools.module", "description")`
 6. Add dependencies to `pyproject.toml` (core dependencies or `optional-dependencies` extras)
 
@@ -70,8 +69,8 @@ All code, variable names, function names, and comments MUST be in Spanish (e.g.,
 Each tool is completely independent:
 - Tools MUST NOT import from each other
 - Tools MUST NOT share global variables or state
-- No shared utility modules (`swiss_knife/utils/` is forbidden)
-- Duplicate code or use command-line tools (like `ffmpeg`) rather than cross-tool imports
+- No ad-hoc shared utility modules (`swiss_knife/utils/` is forbidden); cross-cutting CLI infrastructure lives exclusively in `swiss_knife/core/`
+- Duplicate domain logic or use command-line tools (like `ffmpeg`) rather than cross-tool imports
 
 ### No Nested Subcommands
 

@@ -19,20 +19,15 @@ Ejemplos:
 import sys
 import argparse
 
+from swiss_knife.core.deps import require
 
-# ─── Dependencias opcionales ──────────────────────────────────────────────────
 
-def _require(package: str, pip_name: str | None = None):
-    """Importa un módulo o termina con mensaje de error claro."""
-    import importlib
-    try:
-        return importlib.import_module(package)
-    except ImportError:
-        pip_name = pip_name or package
-        from rich.console import Console
-        Console().print(f"[red]✗ Falta dependencia: '{package}'[/red]")
-        Console().print(f"  Instala con:  [cyan]pip install {pip_name}[/cyan]")
-        sys.exit(1)
+# ─── Dependencias ─────────────────────────────────────────────────────────────
+
+DEPENDENCIAS = {
+    "qrcode": "qrcode",
+    "rich": "rich",
+}
 
 
 # ─── Mapa de niveles de corrección de errores ─────────────────────────────────
@@ -42,7 +37,7 @@ _ECC_MAP = None  # Se inicializa al cargar qrcode para no importar en top-level
 
 def _get_ecc(nivel: str):
     """Devuelve la constante qrcode correspondiente al nivel ECC solicitado."""
-    qrcode = _require("qrcode")
+    qrcode = require("qrcode", DEPENDENCIAS["qrcode"])
     mapa = {
         "L": qrcode.constants.ERROR_CORRECT_L,
         "M": qrcode.constants.ERROR_CORRECT_M,
@@ -60,7 +55,7 @@ def generar_qr(text: str, output: str | None, fg_color: str, bg_color: str,
     from rich.console import Console
     console = Console()
 
-    qrcode = _require("qrcode")
+    qrcode = require("qrcode", DEPENDENCIAS["qrcode"])
     error_correction = _get_ecc(ecc)
 
     qr = qrcode.QRCode(

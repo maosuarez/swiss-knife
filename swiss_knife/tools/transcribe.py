@@ -27,21 +27,18 @@ import tempfile
 from datetime import date
 from pathlib import Path
 
+from swiss_knife.core.deps import require
 
-# ─── Dependencias opcionales ──────────────────────────────────────────────────
 
-def _require(package: str, pip_name: str | None = None, extra_note: str | None = None):
-    """Importa un módulo o termina con mensaje de error claro."""
-    import importlib
-    try:
-        return importlib.import_module(package)
-    except ImportError:
-        pip_name = pip_name or package
-        print(f"\033[31m✗ Falta dependencia: '{package}'\033[0m")
-        print(f"  Instala con:  pip install {pip_name}")
-        if extra_note:
-            print(f"  {extra_note}")
-        sys.exit(1)
+# ─── Dependencias ─────────────────────────────────────────────────────────────
+
+DEPENDENCIAS = {
+    "whisper": "openai-whisper",
+    "pyannote.audio": "pyannote.audio",
+    "pydub": "pydub",
+    "speech_recognition": "SpeechRecognition",
+    "torch": "torch",  # opcional: advertencia cuando no hay GPU
+}
 
 
 # ─── Formatos soportados ──────────────────────────────────────────────────────
@@ -106,7 +103,7 @@ def transcribe_whisper(
     Transcribe con Whisper y retorna lista de segmentos:
     [{"start": float, "end": float, "text": str}, ...]
     """
-    whisper = _require("whisper", "openai-whisper")
+    whisper = require("whisper", DEPENDENCIAS["whisper"])
     _advertir_sin_gpu(model_name)
 
     if verbose:
@@ -140,14 +137,11 @@ def diarize_audio(input_path: Path) -> list[tuple[float, float, str]]:
     Requiere HF_TOKEN en variables de entorno.
     """
     # Importación tardía — pyannote solo se carga si se necesita
-    try:
-        import importlib
-        pyannote_pipeline = importlib.import_module("pyannote.audio")
-    except ImportError:
-        print("\033[31m✗ Falta dependencia: 'pyannote.audio'\033[0m")
-        print("  Instala con:  pip install pyannote.audio")
-        print("  Además necesitas un token de HuggingFace en la variable HF_TOKEN.")
-        sys.exit(1)
+    require(
+        "pyannote.audio",
+        DEPENDENCIAS["pyannote.audio"],
+        extra_note="Además necesitas un token de HuggingFace en la variable HF_TOKEN.",
+    )
 
     hf_token = os.environ.get("HF_TOKEN")
     if not hf_token:
@@ -216,7 +210,7 @@ def asignar_hablantes(
 
 def load_audio(input_path: Path):
     """Carga el audio como AudioSegment independiente del formato."""
-    pydub = _require("pydub", "pydub")
+    pydub = require("pydub", DEPENDENCIAS["pydub"])
     ext = input_path.suffix.lower()
     fmt = SUPPORTED_FORMATS.get(ext)
     if not fmt:
@@ -228,7 +222,7 @@ def load_audio(input_path: Path):
 
 def transcribe_segment(recognizer, audio_data, lang: str) -> str:
     """Intenta transcribir un segmento de audio. Retorna texto o placeholder."""
-    sr = _require("speech_recognition", "SpeechRecognition")
+    sr = require("speech_recognition", DEPENDENCIAS["speech_recognition"])
     try:
         return recognizer.recognize_google(audio_data, language=lang)
     except sr.UnknownValueError:
@@ -244,7 +238,7 @@ def transcribe_audio(input_path: Path, lang: str, chunk_seconds: int, verbose: b
     Transcribe un archivo de audio completo con Google Speech Recognition,
     dividiéndolo en chunks para evitar el límite de ~60s gratuito.
     """
-    sr = _require("speech_recognition", "SpeechRecognition")
+    sr = require("speech_recognition", DEPENDENCIAS["speech_recognition"])
 
     audio = load_audio(input_path)
     duration_s = len(audio) / 1000

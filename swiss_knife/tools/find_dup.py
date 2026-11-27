@@ -12,6 +12,13 @@ from rich import box
 console = Console()
 
 
+# ─── Dependencias ─────────────────────────────────────────────────────────────
+
+DEPENDENCIAS: dict[str, str] = {
+    "rich": "rich",
+}
+
+
 def _hash_archivo(path: Path) -> str:
     """Lee el archivo en chunks y devuelve su SHA-256."""
     h = hashlib.sha256()

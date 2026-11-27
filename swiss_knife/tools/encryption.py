@@ -29,17 +29,13 @@ import urllib.parse
 import html as html_module
 from itertools import permutations
 
+from swiss_knife.core.deps import require
 
-# ─── Helper opcional ──────────────────────────────────────────────────────────
-def _require(package: str, pip_name: str | None = None):
-    import importlib
-    try:
-        return importlib.import_module(package)
-    except ImportError:
-        pip_name = pip_name or package
-        print(f"\033[31m✗ Falta dependencia: '{package}'\033[0m")
-        print(f"  Instala con:  pip install {pip_name}")
-        sys.exit(1)
+
+# ─── Dependencias ─────────────────────────────────────────────────────────────
+DEPENDENCIAS = {
+    "jwt": "PyJWT",
+}
 
 
 # ─── CIFRADOS ────────────────────────────────────────────────────────────────
@@ -265,7 +261,7 @@ def do_something(input_data, option: str) -> str:
                 return html_module.unescape(text)
 
         elif algo == "jwt":
-            jwt = _require("jwt", "PyJWT")
+            jwt = require("jwt", DEPENDENCIAS["jwt"])
             try:
                 header = jwt.get_unverified_header(text)
                 payload = jwt.decode(text, options={"verify_signature": False})

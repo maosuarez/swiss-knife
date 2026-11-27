@@ -10,7 +10,7 @@ The Swiss Knife MCP server exposes `knife` CLI tools as callable tools for AI mo
 
 The server runs **locally on the user's machine**. No data leaves the machine except where explicitly noted (Google Speech in `transcribe`). The AI model calls the server over a local socket — all processing happens on disk.
 
-**Exposed via MCP (8 tools):** `transcribe`, `rembg`, `crypto`, `convert`, `clip`, `merge-pdf`, `img-info`, `qr`
+**Exposed via MCP (11 tools):** `transcribe`, `rembg`, `crypto`, `transform`, `clip`, `merge-pdf`, `img-info`, `qr`, `hash`, `password`, `texts`
 
 **CLI-only (no MCP):** `fetch`, `find-dup`, `compress`
 
@@ -75,7 +75,7 @@ A single tool call can return both text and image blocks together. This is the m
 | `knife_transcribe` | `transcribe` | text (markdown) | Transcribe audio/video → timestamped markdown with speaker labels |
 | `knife_rembg` | `rembg` | text + image (PNG) | Remove or apply background; return processed image inline |
 | `knife_crypto` | `crypto` | text | Encrypt, decrypt, or attack a classical cipher |
-| `knife_convert` | `convert` | text | Convert file between formats; return output path + stats |
+| `knife_transform` | `transform` | text | Convert file between formats; return output path + stats |
 | `knife_clip` | `clip` | text | Trim video/audio by timestamp; return output path + duration |
 | `knife_clip_extract_frame` | `clip` + ffmpeg | image (JPEG) | Extract a single frame at a timestamp — for AI visual analysis |
 | `knife_clip_join` | `clip` | text | Concatenate multiple video files; return output path |
@@ -84,6 +84,9 @@ A single tool call can return both text and image blocks together. This is the m
 | `knife_pdf_extract` | `merge-pdf` | text | Extract specific pages to new PDF |
 | `knife_img_info` | `img-info` | text (table) | Read EXIF/XMP metadata as a markdown table |
 | `knife_qr` | `qr` | text + image (PNG) | Generate QR code and return it rendered inline in chat |
+| `knife_hash` | `hash` | text | Compute/verify MD5, SHA-1, SHA-256, SHA-512, or BLAKE2b hash |
+| `knife_password` | `password` | text | Generate secure passwords, passphrases, or UUIDs |
+| `knife_texts` | `texts` | text | Transform, clean, analyze, extract, redact, or spell-check text |
 
 ---
 

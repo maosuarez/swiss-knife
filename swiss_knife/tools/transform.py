@@ -39,30 +39,28 @@ Ejemplos:
 import sys
 import argparse
 import subprocess
-import shutil
 import json
 import csv
 import tomllib
 from pathlib import Path
 
-
-def _require(package: str, pip_name: str | None = None):
-    import importlib
-    try:
-        return importlib.import_module(package)
-    except ImportError:
-        pip_name = pip_name or package
-        print(f"\033[31m✗ Falta dependencia: '{package}'\033[0m")
-        print(f"  Instala con:  pip install {pip_name}")
-        sys.exit(1)
+from swiss_knife.core.deps import require, require_binary
 
 
-def _require_binary(name: str, install_hint: str | None = None):
-    if not shutil.which(name):
-        hint = install_hint or f"conda install -c conda-forge {name}"
-        print(f"\033[31m✗ Falta binario: '{name}'\033[0m")
-        print(f"  Instala con:  {hint}")
-        sys.exit(1)
+# ─── Dependencias ─────────────────────────────────────────────────────────────
+
+DEPENDENCIAS = {
+    "pdf2docx": "pdf2docx",
+    "pdfminer.high_level": "pdfminer.six",
+    "yaml": "pyyaml",
+    "tomli_w": "tomli-w",
+}
+
+BINARIOS = {
+    "ffmpeg": "conda install -c conda-forge ffmpeg",
+    "libreoffice": "Install LibreOffice from https://www.libreoffice.org",
+    "pandoc": "conda install -c conda-forge pandoc",
+}
 
 
 def _run(cmd: list[str], verbose: bool = False) -> None:
@@ -92,7 +90,7 @@ def _is_video(ext: str) -> bool:
 
 
 def _convert_audio(input_path: Path, to: str, output: Path, bitrate: str, verbose: bool) -> Path:
-    _require_binary("ffmpeg", "conda install -c conda-forge ffmpeg")
+    require_binary("ffmpeg", BINARIOS["ffmpeg"])
     cmd = ["ffmpeg", "-y", "-loglevel", "error" if not verbose else "info",
            "-i", str(input_path), "-vn", "-ab", bitrate, str(output)]
     _run(cmd, verbose=verbose)
@@ -100,7 +98,7 @@ def _convert_audio(input_path: Path, to: str, output: Path, bitrate: str, verbos
 
 
 def _convert_video_to_audio(input_path: Path, output: Path, bitrate: str, verbose: bool) -> Path:
-    _require_binary("ffmpeg", "conda install -c conda-forge ffmpeg")
+    require_binary("ffmpeg", BINARIOS["ffmpeg"])
     cmd = ["ffmpeg", "-y", "-loglevel", "error" if not verbose else "info",
            "-i", str(input_path), "-vn",
            "-acodec", "libmp3lame" if output.suffix == ".mp3" else "copy",
@@ -110,7 +108,7 @@ def _convert_video_to_audio(input_path: Path, output: Path, bitrate: str, verbos
 
 
 def _convert_video(input_path: Path, output: Path, quality: str, verbose: bool) -> Path:
-    _require_binary("ffmpeg", "conda install -c conda-forge ffmpeg")
+    require_binary("ffmpeg", BINARIOS["ffmpeg"])
     crf_map = {"high": "18", "medium": "23", "low": "28"}
     crf = crf_map.get(quality, "23")
     cmd = ["ffmpeg", "-y", "-loglevel", "error" if not verbose else "info",
@@ -121,7 +119,7 @@ def _convert_video(input_path: Path, output: Path, quality: str, verbose: bool) 
 
 
 def _convert_pdf_to_docx(input_path: Path, output: Path) -> Path:
-    _require("pdf2docx")
+    require("pdf2docx", DEPENDENCIAS["pdf2docx"])
     from pdf2docx import Converter
     cv = Converter(str(input_path))
     cv.convert(str(output))
@@ -130,7 +128,7 @@ def _convert_pdf_to_docx(input_path: Path, output: Path) -> Path:
 
 
 def _convert_pdf_to_txt(input_path: Path, output: Path) -> Path:
-    _require("pdfminer.high_level", "pdfminer.six")
+    require("pdfminer.high_level", DEPENDENCIAS["pdfminer.high_level"])
     from pdfminer.high_level import extract_text
     text = extract_text(str(input_path))
     output.write_text(text, encoding="utf-8")
@@ -138,7 +136,7 @@ def _convert_pdf_to_txt(input_path: Path, output: Path) -> Path:
 
 
 def _convert_office(input_path: Path, to: str, output: Path) -> Path:
-    _require_binary("libreoffice", "Install LibreOffice from https://www.libreoffice.org")
+    require_binary("libreoffice", BINARIOS["libreoffice"])
     _run(["libreoffice", "--headless", "--convert-to", to,
           str(input_path), "--outdir", str(input_path.parent)])
     return output
@@ -161,21 +159,21 @@ def _convert_json_csv(input_path: Path, output: Path) -> Path:
 
 
 def _convert_json_yaml(input_path: Path, output: Path) -> Path:
-    yaml = _require("yaml", "pyyaml")
+    yaml = require("yaml", DEPENDENCIAS["yaml"])
     data = json.loads(input_path.read_text(encoding="utf-8"))
     output.write_text(yaml.dump(data, allow_unicode=True), encoding="utf-8")
     return output
 
 
 def _convert_yaml_json(input_path: Path, output: Path) -> Path:
-    yaml = _require("yaml", "pyyaml")
+    yaml = require("yaml", DEPENDENCIAS["yaml"])
     data = yaml.safe_load(input_path.read_text(encoding="utf-8"))
     output.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
     return output
 
 
 def _convert_json_toml(input_path: Path, output: Path) -> Path:
-    tomli_w = _require("tomli_w", "tomli-w")
+    tomli_w = require("tomli_w", DEPENDENCIAS["tomli_w"])
     data = json.loads(input_path.read_text(encoding="utf-8"))
     # TOML exige una tabla en la raíz: una lista de objetos se envuelve en
     # 'rows' (consistente con csv→toml y reversible con toml→csv).
@@ -192,8 +190,8 @@ def _convert_toml_json(input_path: Path, output: Path) -> Path:
 
 
 def _convert_yaml_toml(input_path: Path, output: Path) -> Path:
-    yaml = _require("yaml", "pyyaml")
-    tomli_w = _require("tomli_w", "tomli-w")
+    yaml = require("yaml", DEPENDENCIAS["yaml"])
+    tomli_w = require("tomli_w", DEPENDENCIAS["tomli_w"])
     data = yaml.safe_load(input_path.read_text(encoding="utf-8"))
     if isinstance(data, list):
         data = {"rows": data}
@@ -202,14 +200,14 @@ def _convert_yaml_toml(input_path: Path, output: Path) -> Path:
 
 
 def _convert_toml_yaml(input_path: Path, output: Path) -> Path:
-    yaml = _require("yaml", "pyyaml")
+    yaml = require("yaml", DEPENDENCIAS["yaml"])
     data = tomllib.loads(input_path.read_text(encoding="utf-8"))
     output.write_text(yaml.dump(data, allow_unicode=True), encoding="utf-8")
     return output
 
 
 def _convert_csv_toml(input_path: Path, output: Path) -> Path:
-    tomli_w = _require("tomli_w", "tomli-w")
+    tomli_w = require("tomli_w", DEPENDENCIAS["tomli_w"])
     with open(input_path, newline="", encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
     output.write_bytes(tomli_w.dumps({"rows": rows}).encode())
@@ -230,7 +228,7 @@ def _convert_toml_csv(input_path: Path, output: Path) -> Path:
 
 
 def _convert_markup(input_path: Path, output: Path) -> Path:
-    _require_binary("pandoc", "conda install -c conda-forge pandoc")
+    require_binary("pandoc", BINARIOS["pandoc"])
     _run(["pandoc", str(input_path), "-o", str(output)])
     return output
 
@@ -241,7 +239,7 @@ def _pretty_print(input_path: Path) -> None:
         data = json.loads(input_path.read_text(encoding="utf-8"))
         print(json.dumps(data, indent=2, ensure_ascii=False))
     elif src in {"yaml", "yml"}:
-        yaml = _require("yaml", "pyyaml")
+        yaml = require("yaml", DEPENDENCIAS["yaml"])
         data = yaml.safe_load(input_path.read_text(encoding="utf-8"))
         print(yaml.dump(data, allow_unicode=True))
     elif src == "toml":

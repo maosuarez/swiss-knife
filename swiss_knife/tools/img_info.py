@@ -22,17 +22,14 @@ import sys
 import argparse
 from pathlib import Path
 
+from swiss_knife.core.deps import require
 
-def _require(package: str, pip_name: str | None = None):
-    import importlib
-    try:
-        return importlib.import_module(package)
-    except ImportError:
-        pip_name = pip_name or package
-        from rich.console import Console
-        Console().print(f"[red]✗ Falta dependencia: '{package}'[/red]")
-        Console().print(f"  Instala con:  pip install {pip_name}")
-        sys.exit(1)
+
+# ─── Dependencias ─────────────────────────────────────────────────────────────
+DEPENDENCIAS = {
+    "PIL": "Pillow",
+    "rich": "rich",
+}
 
 
 FORMATOS_SOPORTADOS = {".jpg", ".jpeg", ".png", ".webp", ".tiff", ".tif", ".bmp"}
@@ -93,7 +90,7 @@ def _formatear_valor(value) -> str | None:
 
 def mostrar_metadata(ruta: Path) -> None:
     """Lee y muestra en tabla Rich la metadata de una imagen."""
-    _require("PIL", "Pillow")
+    require("PIL", DEPENDENCIAS["PIL"])
     from PIL import Image
     from PIL.ExifTags import TAGS
     from rich.console import Console
@@ -179,7 +176,7 @@ def mostrar_metadata(ruta: Path) -> None:
 
 def strip_metadata(ruta: Path) -> None:
     """Guarda una copia de la imagen SIN metadata EXIF con sufijo _clean."""
-    _require("PIL", "Pillow")
+    require("PIL", DEPENDENCIAS["PIL"])
     from PIL import Image
     from rich.console import Console
 

@@ -13,7 +13,7 @@ readme = "README.md"
 
 # ─── Núcleo: dependencias ligeras presentes en todas las instalaciones ──────────
 # Las herramientas pesadas (whisper, rembg, etc.) viven en extras opcionales.
-# El patrón _require() de cada tool da un mensaje accionable si falta el extra.
+# Los helpers require() de swiss_knife.core.deps dan un mensaje accionable si falta el extra.
 dependencies = [
     "rich>=13.0",
     "Pillow>=10.0.0",
@@ -27,6 +27,7 @@ dependencies = [
     # Específicas de Windows — no se instalan en Linux/macOS (no romperían el install).
     "pywin32>=306; sys_platform == 'win32'",
     "docx2pdf>=0.1.8; sys_platform == 'win32'",
+    "pyspellchecker>=0.9.1",
 ]
 
 # ─── Extras opcionales ──────────────────────────────────────────────────────────
@@ -38,6 +39,7 @@ rembg      = ["rembg>=2.0.50"]
 pdf        = ["pdf2docx==0.5.8", "pdfminer.six>=20221105"]
 web        = ["trafilatura>=1.6.0"]
 crypto     = ["PyJWT>=2.8.0"]
+texts      = ["pyspellchecker>=0.8.0"]
 all = [
     "openai-whisper>=20231117", "SpeechRecognition>=3.10.0", "pydub>=0.25.1",
     "pyannote.audio>=3.1",
@@ -45,6 +47,7 @@ all = [
     "pdf2docx==0.5.8", "pdfminer.six>=20221105",
     "trafilatura>=1.6.0",
     "PyJWT>=2.8.0",
+    "pyspellchecker>=0.8.0",
 ]
 
 [project.scripts]

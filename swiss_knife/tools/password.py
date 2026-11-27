@@ -24,6 +24,13 @@ from rich.console import Console
 
 console = Console()
 
+
+# ─── Dependencias ─────────────────────────────────────────────────────────────
+
+DEPENDENCIAS: dict[str, str] = {
+    "rich": "rich",
+}
+
 # Lista breve de palabras comunes para passphrases (estilo diceware reducido).
 PALABRAS = [
     "ancla", "barco", "cielo", "dado", "eco", "fuego", "gato", "hoja",

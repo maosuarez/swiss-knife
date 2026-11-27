@@ -26,19 +26,17 @@ import sys
 import argparse
 from pathlib import Path
 
+from swiss_knife.core.deps import require, require_binary
 
-# ─── Helper opcional para imports con mensaje de error claro ──────────────────
-def _require(package: str, pip_name: str | None = None):
-    import importlib
-    try:
-        return importlib.import_module(package)
-    except ImportError:
-        pip_name = pip_name or package
-        # Para conda-forge packages, usa "conda install -c conda-forge {pip_name}"
-        # Para pip packages, usa "pip install {pip_name}"
-        print(f"\033[31m✗ Falta dependencia: '{package}'\033[0m")
-        print(f"  Instala con:  pip install {pip_name}")
-        sys.exit(1)
+
+# ─── Dependencias ─────────────────────────────────────────────────────────────
+DEPENDENCIAS: dict[str, str] = {
+    # "modulo": "paquete-pip",
+}
+
+BINARIOS: dict[str, str] = {
+    # "ffmpeg": "conda install -c conda-forge ffmpeg",
+}
 
 
 # ─── Lógica principal ─────────────────────────────────────────────────────────
@@ -46,7 +44,8 @@ def _require(package: str, pip_name: str | None = None):
 def do_something(input_path: Path, option: str) -> str:
     """Implementa aquí la lógica core de la herramienta."""
     # Importar dependencias aquí (tardíamente)
-    # lib = _require("alguna_lib")
+    # lib = require("alguna_lib", DEPENDENCIAS["alguna_lib"])
+    # require_binary("ffmpeg", BINARIOS["ffmpeg"])
     raise NotImplementedError("Implementa esta función")
 
 

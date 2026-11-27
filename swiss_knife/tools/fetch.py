@@ -25,25 +25,25 @@ Ejemplos:
 
 import sys
 import argparse
-import importlib
 from pathlib import Path
 
 import requests
 from bs4 import BeautifulSoup
 from rich.console import Console
 
+from swiss_knife.core.deps import require
+
 console = Console(stderr=True)
 
 
-def _require(package: str, pip_name: str | None = None):
-    """Importa un modulo opcional; si falta, imprime instruccion y sale."""
-    pip_name = pip_name or package
-    try:
-        return importlib.import_module(package)
-    except ImportError:
-        console.print(f"[red]✗ Falta dependencia: '{package}'[/red]")
-        console.print(f"  Instala con:  pip install {pip_name}")
-        sys.exit(1)
+# ─── Dependencias ─────────────────────────────────────────────────────────────
+
+DEPENDENCIAS = {
+    "requests": "requests",
+    "bs4": "beautifulsoup4",
+    "trafilatura": "trafilatura",
+    "rich": "rich",
+}
 
 
 # User-Agent que imita un navegador real para evitar bloqueos basicos
@@ -70,7 +70,7 @@ def _extraer_beautifulsoup(html: str) -> str:
 
 def _extraer_trafilatura(html: str, url: str) -> str:
     """Extrae el articulo principal usando trafilatura."""
-    trafilatura = _require("trafilatura", "trafilatura")
+    trafilatura = require("trafilatura", DEPENDENCIAS["trafilatura"], stderr=True)
     resultado = trafilatura.extract(html, url=url, include_comments=False)
     if not resultado:
         console.print("[yellow]⚠ trafilatura no pudo extraer contenido; usando BeautifulSoup como fallback.[/yellow]")

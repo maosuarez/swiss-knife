@@ -24,26 +24,29 @@ from pathlib import Path
 from rich.console import Console
 from rich.table import Table
 
+from swiss_knife.core.deps import require, require_binary
+
 console = Console()
 
 
-# ─── Helpers de dependencias ──────────────────────────────────────────────────
+# ─── Dependencias ─────────────────────────────────────────────────────────────
 
-def _require_binary(name: str, conda_pkg: str | None = None) -> None:
-    """Verifica que un binario del sistema esté disponible o termina con hint accionable."""
-    if not shutil.which(name):
-        pkg = conda_pkg or name
-        console.print(
-            f"[red]✗ Binario requerido no encontrado: '{name}'[/red]\n"
-            f"  Instálalo con: [cyan]conda install -c conda-forge {pkg}[/cyan]"
-        )
-        sys.exit(1)
+DEPENDENCIAS = {
+    "PIL": "Pillow",
+    "rich": "rich",
+}
+
+BINARIOS = {
+    "ffmpeg": "conda install -c conda-forge ffmpeg",
+    "oxipng": "conda install -c conda-forge oxipng",  # opcional; fallback a Pillow
+}
 
 
 # ─── Compresión por tipo ───────────────────────────────────────────────────────
 
 def _comprimir_jpeg(input_path: Path, quality: int) -> Path:
     """Comprime JPEG usando quality + optimize=True."""
+    require("PIL", DEPENDENCIAS["PIL"])
     from PIL import Image
     output = input_path.with_name(f"{input_path.stem}_compressed{input_path.suffix}")
     img = Image.open(input_path)
@@ -60,6 +63,7 @@ def _comprimir_png(input_path: Path) -> Path:
     Si oxipng está disponible lo usa (mejor ratio).
     Si no, fallback a Pillow optimize=True.
     """
+    require("PIL", DEPENDENCIAS["PIL"])
     from PIL import Image
     output = input_path.with_name(f"{input_path.stem}_compressed{input_path.suffix}")
 
@@ -89,7 +93,7 @@ def _comprimir_video(input_path: Path, quality: int) -> Path:
     Mapea quality (0-100) a CRF (51-0): mayor quality → menor CRF → mejor calidad.
     Default quality=85 → CRF≈28 (buena calidad, buen ratio).
     """
-    _require_binary("ffmpeg")
+    require_binary("ffmpeg", BINARIOS["ffmpeg"])
     output = input_path.with_name(f"{input_path.stem}_compressed{input_path.suffix}")
 
     # Mapear quality (0-100) a CRF (51-0)

@@ -24,6 +24,7 @@ Herramientas disponibles:
     qr		    Generar codigos QR
     hash	    Hash de cadenas o archivos
     password	    Genera contraseñas/passphrases/UUID
+    texts	    Transforma, analiza y revisa ortografía de textos
 """
 
 import sys
@@ -72,6 +73,7 @@ TOOLS: dict[str, tuple[str, str]] = {
     "qr": ("swiss_knife.tools.qr", "Genera códigos QR"),
     "hash": ("swiss_knife.tools.hash", "Calcula hash de cadenas o archivos (MD5·SHA·BLAKE2)"),
     "password": ("swiss_knife.tools.password", "Genera contraseñas, passphrases o UUID seguros"),
+    "texts": ("swiss_knife.tools.texts", "Transforma, limpia, analiza y revisa ortografía de textos"),
 }
 
 BANNER = f"""

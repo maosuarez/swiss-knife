@@ -2,21 +2,26 @@ import sys
 import argparse
 from pathlib import Path
 import subprocess
-import shutil
 
 from rich.console import Console
+
+from swiss_knife.core.deps import require_binary
 
 console = Console()
 
 
+# ─── Dependencias ─────────────────────────────────────────────────────────────
+
+DEPENDENCIAS = {
+    "rich": "rich",
+}
+
+BINARIOS = {
+    "ffmpeg": "conda install -c conda-forge ffmpeg",
+}
+
+
 # ─── Helpers ─────────────────────────────────────────────────────────────────
-def _require_binary(name):
-    if not shutil.which(name):
-        console.print(f"[red]✗ Falta binario: {name}[/red]")
-        console.print(f"  Instala con: [cyan]conda install -c conda-forge {name}[/cyan]")
-        sys.exit(1)
-
-
 def _run(cmd):
     result = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     if result.returncode != 0:
@@ -45,7 +50,7 @@ def parse_time(t: str) -> str:
 
 # ─── Lógica principal ─────────────────────────────────────────────────────────
 def do_something(input_path: Path, start: str, end: str, args) -> Path:
-    _require_binary("ffmpeg")
+    require_binary("ffmpeg", BINARIOS["ffmpeg"])
 
     start_t = parse_time(start)
     end_t = parse_time(end)

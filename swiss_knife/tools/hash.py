@@ -24,6 +24,13 @@ from rich.console import Console
 
 console = Console()
 
+
+# ─── Dependencias ─────────────────────────────────────────────────────────────
+
+DEPENDENCIAS: dict[str, str] = {
+    "rich": "rich",
+}
+
 ALGOS = ["md5", "sha1", "sha256", "sha512", "blake2b"]
 CHUNK = 1 << 16  # 64 KB
 

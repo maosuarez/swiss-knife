@@ -17,7 +17,7 @@ The system MUST provide a knife-mcp command (defined in pyproject.toml as knife-
 - **THEN** it can discover and call any of the exposed tools (see below list)
 
 ### Requirement: Exposed tools via MCP
-Only 8 tools are exposed over MCP; 5 remain CLI-only. Exposed tools are: transcribe, rembg, crypto, transform, clip, merge-pdf, img-info, qr.
+The MCP server MUST expose the interactive and AI-useful tools: `transcribe` (`knife_transcribe`), `rembg` (`knife_rembg`), `crypto` (`knife_crypto`), `transform` (`knife_transform`), `clip` (`knife_clip_frame`, `knife_clip_trim`), `merge-pdf` (`knife_pdf_merge`, `knife_pdf_split`, `knife_pdf_extract`), `img-info` (`knife_img_info`), `qr` (`knife_qr`), `hash` (`knife_hash`), `password` (`knife_password`), and `texts` (`knife_texts`). Tools `fetch`, `find-dup`, and `compress` remain CLI-only.
 
 #### Scenario: Tool is available via MCP
 - **WHEN** MCP client calls knife_qr with content "https://example.com"

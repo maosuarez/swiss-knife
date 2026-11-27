@@ -21,16 +21,15 @@ import sys
 import argparse
 from pathlib import Path
 
+from swiss_knife.core.deps import require
 
-def _require(package: str, pip_name: str | None = None):
-    import importlib
-    try:
-        return importlib.import_module(package)
-    except ImportError:
-        pip_name = pip_name or package
-        print(f"\033[31m✗ Falta dependencia: '{package}'\033[0m")
-        print(f"  Instala con:  pip install {pip_name}")
-        sys.exit(1)
+
+# ─── Dependencias ─────────────────────────────────────────────────────────────
+
+DEPENDENCIAS = {
+    "rembg": "rembg[cpu]",
+    "PIL": "Pillow",
+}
 
 
 SUPPORTED_INPUT = {".jpg", ".jpeg", ".png", ".webp", ".bmp"}
@@ -43,8 +42,8 @@ MODELS = {
 
 
 def remove_background(input_path: Path, output_path: Path, model_name: str) -> None:
-    rembg = _require("rembg", "rembg[cpu]")
-    PIL = _require("PIL", "Pillow")
+    rembg = require("rembg", DEPENDENCIAS["rembg"])
+    PIL = require("PIL", DEPENDENCIAS["PIL"])
     Image = PIL.Image
 
     session = rembg.new_session(model_name)

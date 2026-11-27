@@ -19,12 +19,12 @@ context: |
   - red: errors
   - cyan: info/file paths
 
-  **Dependencies:** Optional dependency pattern — each tool uses _require(package, pip_name) to fail gracefully
+  **Dependencies:** Optional dependency pattern — each tool declares DEPENDENCIAS / BINARIOS constants at the top and uses require() / require_binary() from swiss_knife.core.deps
 
   **Conventions:**
   - No nested subcommands; all via top-level flags
   - Generated files use descriptive suffixes (_nobg, _clip, _compressed)
-  - No shared utility modules; duplicate code rather than couple tools
+  - No ad-hoc shared utility modules (swiss_knife/utils/); core infrastructure lives in swiss_knife/core/
   - No logging, tests, or CI unless explicitly requested
   - Tool registration: template → run() → TOOLS dict → pyproject.toml
 

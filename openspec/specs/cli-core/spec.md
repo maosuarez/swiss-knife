@@ -41,7 +41,7 @@ Each tool owns its own argparse instance. The dispatcher MUST replace sys.argv[0
 - **AND** system does not intercept the help output
 
 ### Requirement: No shared state between tools
-Tools MUST NOT import or depend on each other. Each tool is independently executable and does not share global state or utilities.
+Tools MUST NOT import or depend on each other. Each tool is independently executable and does not share mutable global state. Shared stateless core infrastructure (such as `swiss_knife.core.deps`) MAY be imported by tools for cross-cutting dependency checks.
 
 #### Scenario: Tool isolation
 - **WHEN** two different tools are invoked in sequence

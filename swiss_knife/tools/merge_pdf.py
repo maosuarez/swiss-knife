@@ -27,21 +27,17 @@ from pathlib import Path
 
 from rich.console import Console
 
+from swiss_knife.core.deps import require
+
 console = Console()
 
 
-# ─── Dependencias opcionales ──────────────────────────────────────────────────
+# ─── Dependencias ─────────────────────────────────────────────────────────────
 
-def _require(package: str, pip_name: str | None = None):
-    """Importa un módulo o termina con mensaje de error accionable."""
-    import importlib
-    try:
-        return importlib.import_module(package)
-    except ImportError:
-        pip_name = pip_name or package
-        console.print(f"[red]Falta dependencia: '{package}'. Instala con:[/red]")
-        console.print(f"[cyan]  pip install {pip_name}[/cyan]")
-        sys.exit(1)
+DEPENDENCIAS = {
+    "pypdf": "pypdf",
+    "rich": "rich",
+}
 
 
 # ─── Parseo de rangos ─────────────────────────────────────────────────────────
@@ -72,7 +68,7 @@ def _label_rango(chunk: str) -> str:
 
 def _merge(archivos: list[Path], salida: Path) -> None:
     """Une una lista de PDFs en un único archivo de salida."""
-    pypdf = _require("pypdf")
+    pypdf = require("pypdf", DEPENDENCIAS["pypdf"])
     PdfWriter = pypdf.PdfWriter
 
     escritor = PdfWriter()
@@ -100,7 +96,7 @@ def _merge(archivos: list[Path], salida: Path) -> None:
 
 def _split(entrada: Path, spec: str) -> None:
     """Divide el PDF de entrada generando un archivo por cada chunk del spec."""
-    pypdf = _require("pypdf")
+    pypdf = require("pypdf", DEPENDENCIAS["pypdf"])
 
     if not entrada.exists():
         console.print(f"[red]Archivo no encontrado: {entrada}[/red]")
@@ -147,7 +143,7 @@ def _split(entrada: Path, spec: str) -> None:
 
 def _extract(entrada: Path, spec: str, salida: Path) -> None:
     """Extrae las páginas indicadas en spec y las escribe en un único PDF de salida."""
-    pypdf = _require("pypdf")
+    pypdf = require("pypdf", DEPENDENCIAS["pypdf"])
 
     if not entrada.exists():
         console.print(f"[red]Archivo no encontrado: {entrada}[/red]")
@@ -178,7 +174,7 @@ def _extract(entrada: Path, spec: str, salida: Path) -> None:
 
 def _delete(entrada: Path, spec: str, salida: Path) -> None:
     """Copia el PDF omitiendo las páginas indicadas en spec."""
-    pypdf = _require("pypdf")
+    pypdf = require("pypdf", DEPENDENCIAS["pypdf"])
 
     if not entrada.exists():
         console.print(f"[red]Archivo no encontrado: {entrada}[/red]")

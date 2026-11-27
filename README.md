@@ -38,7 +38,7 @@ pip install -e ".[all]"                # everything
 knife --list
 ```
 
-> **Optional extras** keep the core install light. Each tool tells you which extra to install if a dependency is missing. Available extras: `transcribe`, `diarize`, `rembg`, `pdf`, `web`, `crypto`, `all`.
+> **Optional extras** keep the core install light. Each tool tells you which extra to install if a dependency is missing. Available extras: `transcribe`, `diarize`, `rembg`, `pdf`, `web`, `crypto`, `texts`, `all`.
 
 The `knife` command is now available in your PowerShell terminal when the `tools-env` environment is active.
 
@@ -76,6 +76,7 @@ knife clip video.mp4 --start 00:30 --end 01:45
 | **qr** | Generate QR codes (ASCII in terminal or PNG) | `knife qr "https://example.com" -o code.png` |
 | **hash** | Hash strings or files (MD5/SHA/BLAKE2) with integrity check | `knife hash file.iso --algo sha256` |
 | **password** | Generate secure passwords, passphrases, or UUIDs | `knife password --length 24` |
+| **texts** | Transform, clean, analyze, redact, or spell-check text | `knife texts notes.txt --stats` |
 
 ---
 
@@ -98,6 +99,8 @@ Swiss Knife follows a modular dispatcher pattern:
 swiss_knife/ (installable package)
 ├── cli.py (CLI entry point — knife = "swiss_knife.cli:main")
 ├── mcp_server.py (MCP server — knife-mcp = "swiss_knife.mcp_server:main")
+├── core/
+│   └── deps.py (centralized require() and require_binary() helpers)
 └── tools/
     ├── transcribe.py
     ├── rembg_tool.py
@@ -111,14 +114,15 @@ swiss_knife/ (installable package)
     ├── img_info.py
     ├── qr.py
     ├── hash.py
-    └── password.py
+    ├── password.py
+    └── texts.py
 ```
 
 Each tool is a **standalone Python module** that:
 - Exposes exactly one `run()` function as its CLI entry point
 - Reads arguments via argparse from `sys.argv`
 - Has no shared state with other tools
-- Manages its own dependencies using the `_require()` pattern
+- Declares `DEPENDENCIAS` / `BINARIOS` constants at the top and uses `require()` / `require_binary()` from `swiss_knife.core.deps`
 
 This design ensures tools are independent, testable, and easy to add or modify without affecting others.
 
@@ -146,9 +150,9 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for a detailed guide on adding new tools.
 ### Code Conventions
 
 - **Visual Output**: Use Rich or ANSI escape codes for colored, styled terminal output (`yellow` for progress, `green` for success, `red` for error, `cyan` for info).
-- **Optional Dependencies**: Use the `_require()` helper to gracefully handle missing optional packages.
+- **Optional Dependencies**: Declare `DEPENDENCIAS` / `BINARIOS` constants at the top and use `require()` / `require_binary()` from `swiss_knife.core.deps`.
 - **Tool Isolation**: Tools should not depend on each other. Use only their own argparse and internal helpers.
-- **No Shared State**: Avoid modifying global variables or creating shared modules between tools.
+- **No Shared State**: Avoid modifying global variables or creating ad-hoc shared `utils/` modules between tools.
 
 For complete conventions, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
