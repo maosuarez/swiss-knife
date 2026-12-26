@@ -28,6 +28,7 @@ from pathlib import Path
 from rich.console import Console
 
 from swiss_knife.core.deps import require
+from swiss_knife.core.salida import AYUDA_FORCE, verificar_salida
 
 console = Console()
 
@@ -94,7 +95,7 @@ def _merge(archivos: list[Path], salida: Path) -> None:
     console.print(f"[cyan]  Tamaño  :[/cyan] {tam_kb} KB")
 
 
-def _split(entrada: Path, spec: str) -> None:
+def _split(entrada: Path, spec: str, forzar: bool = False) -> None:
     """Divide el PDF de entrada generando un archivo por cada chunk del spec."""
     pypdf = require("pypdf", DEPENDENCIAS["pypdf"])
 
@@ -128,7 +129,9 @@ def _split(entrada: Path, spec: str) -> None:
                 escritor.add_page(lector.pages[idx])
                 paginas_validas += 1
 
-        nombre_salida = entrada.parent / f"{entrada.stem}_{label}.pdf"
+        nombre_salida = verificar_salida(
+            entrada.parent / f"{entrada.stem}_{label}.pdf", forzar, (entrada,)
+        )
         with open(nombre_salida, "wb") as f:
             escritor.write(f)
 
@@ -247,6 +250,8 @@ def run():
         help="Elimina páginas del PDF. Ejemplo: --delete 2,5",
     )
 
+    parser.add_argument("--force", action="store_true", help=AYUDA_FORCE)
+
     args = parser.parse_args()
 
     entrada = Path(args.files[0])
@@ -256,13 +261,13 @@ def run():
             console.print("[red]--split solo acepta un archivo de entrada.[/red]")
             sys.exit(1)
         console.print(f"[yellow]Dividiendo {entrada.name} ...[/yellow]")
-        _split(entrada, args.split)
+        _split(entrada, args.split, args.force)
 
     elif args.extract:
         if len(args.files) > 1:
             console.print("[red]--extract solo acepta un archivo de entrada.[/red]")
             sys.exit(1)
-        salida = Path(args.output)
+        salida = verificar_salida(args.output, args.force, (entrada,))
         console.print(f"[yellow]Extrayendo páginas de {entrada.name} ...[/yellow]")
         _extract(entrada, args.extract, salida)
 
@@ -270,13 +275,13 @@ def run():
         if len(args.files) > 1:
             console.print("[red]--delete solo acepta un archivo de entrada.[/red]")
             sys.exit(1)
-        salida = Path(args.output)
+        salida = verificar_salida(args.output, args.force, (entrada,))
         console.print(f"[yellow]Eliminando páginas de {entrada.name} ...[/yellow]")
         _delete(entrada, args.delete, salida)
 
     else:
         # Operación por defecto: MERGE
         archivos = [Path(f) for f in args.files]
-        salida = Path(args.output)
+        salida = verificar_salida(args.output, args.force, tuple(archivos))
         console.print(f"[yellow]Uniendo {len(archivos)} PDF(s) ...[/yellow]")
         _merge(archivos, salida)

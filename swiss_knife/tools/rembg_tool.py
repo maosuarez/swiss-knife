@@ -22,6 +22,7 @@ import argparse
 from pathlib import Path
 
 from swiss_knife.core.deps import require
+from swiss_knife.core.salida import AYUDA_FORCE, verificar_salida
 
 
 # ─── Dependencias ─────────────────────────────────────────────────────────────
@@ -52,7 +53,7 @@ def remove_background(input_path: Path, output_path: Path, model_name: str) -> N
     result.save(output_path, format="PNG")
 
 
-def process_file(input_path: Path, output_path: Path | None, model: str) -> Path:
+def process_file(input_path: Path, output_path: Path | None, model: str, forzar: bool = False) -> Path:
     if input_path.suffix.lower() not in SUPPORTED_INPUT:
         print(f"\033[31m✗ Formato no soportado: {input_path.suffix}\033[0m")
         print(f"  Formatos válidos: {', '.join(SUPPORTED_INPUT)}")
@@ -60,6 +61,7 @@ def process_file(input_path: Path, output_path: Path | None, model: str) -> Path
 
     if output_path is None:
         output_path = input_path.with_stem(input_path.stem + "_nobg").with_suffix(".png")
+    verificar_salida(output_path, forzar, (input_path,))
 
     print(f"\033[33m⏳ Procesando:\033[0m {input_path.name}  [modelo: {model}]")
     remove_background(input_path, output_path, model)
@@ -120,6 +122,8 @@ def run() -> None:
         ),
     )
 
+    parser.add_argument("--force", action="store_true", help=AYUDA_FORCE)
+
     args = parser.parse_args()
 
     if args.list_models:
@@ -160,7 +164,7 @@ def run() -> None:
 
         print(f"\033[36mℹ Modo batch: {len(all_images)} imagen(es) encontradas.\033[0m\n")
         for img_path in all_images:
-            process_file(img_path, None, args.model)
+            process_file(img_path, None, args.model, args.force)
 
     else:
         # Modo normal: lista de archivos individuales
@@ -180,4 +184,4 @@ def run() -> None:
                 print(f"\033[33m⚠ No encontrado, saltando: {img_path}\033[0m")
                 continue
             out = Path(args.output) if args.output else None
-            process_file(img_path, out, args.model)
+            process_file(img_path, out, args.model, args.force)

@@ -38,7 +38,7 @@ pip install -e ".[all]"                # everything
 knife --list
 ```
 
-> **Optional extras** keep the core install light. Each tool tells you which extra to install if a dependency is missing. Available extras: `transcribe`, `diarize`, `rembg`, `pdf`, `web`, `crypto`, `texts`, `all`.
+> **Optional extras** keep the core install light. Each tool tells you which extra to install if a dependency is missing. Available extras: `transcribe`, `diarize`, `rembg`, `pdf`, `web`, `crypto`, `texts`, `gui`, `all` (everything except `gui`).
 
 The `knife` command is now available in your PowerShell terminal when the `tools-env` environment is active.
 
@@ -56,6 +56,23 @@ knife transcribe audio.mp3
 knife convert document.docx --to pdf
 knife clip video.mp4 --start 00:30 --end 01:45
 ```
+
+Existing files are never overwritten unless you add `--force`. `qr`, `texts`, `crypto`, and `compress` accept `--json` for scripts and agents.
+
+### Desktop app
+
+Prefer windows to commands? The desktop app offers QR codes, word count, text editing, Base64, and compression, all offline:
+
+```powershell
+pip install -e ".[gui,crypto]"
+knife-gui
+```
+
+The [Windows installer workflow](.github/workflows/windows-installer.yml) builds a version that does not need Python. Compressing video requires ffmpeg.
+
+### Claude
+
+Use the [skill](skills/swiss-knife/SKILL.md) with Claude Code or the local MCP server with Claude Desktop. See [MCP.md](MCP.md).
 
 ---
 
@@ -100,7 +117,10 @@ swiss_knife/ (installable package)
 ├── cli.py (CLI entry point — knife = "swiss_knife.cli:main")
 ├── mcp_server.py (MCP server — knife-mcp = "swiss_knife.mcp_server:main")
 ├── core/
-│   └── deps.py (centralized require() and require_binary() helpers)
+│   ├── deps.py (centralized require() and require_binary() helpers)
+│   ├── respuesta.py (--json output)
+│   └── salida.py (overwrite protection)
+├── gui/ (PySide6 app — knife-gui = "swiss_knife.gui.app:main")
 └── tools/
     ├── transcribe.py
     ├── rembg_tool.py
@@ -160,7 +180,6 @@ For complete conventions, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Roadmap
 
-- **MCP Server Integration** — Expose Swiss Knife as an MCP server so AI agents can invoke tools programmatically.
 - **Cross-Platform Support** — Linux and macOS with fallbacks for system binaries (ffmpeg, pandoc).
 - **Plugin System** — Allow users to register custom tools without modifying the core codebase.
 - **Async/Parallel Processing** — Speed up batch operations by processing multiple files concurrently.

@@ -23,6 +23,7 @@ import argparse
 from pathlib import Path
 
 from swiss_knife.core.deps import require
+from swiss_knife.core.salida import AYUDA_FORCE, verificar_salida
 
 
 # ─── Dependencias ─────────────────────────────────────────────────────────────
@@ -174,7 +175,7 @@ def mostrar_metadata(ruta: Path) -> None:
     console.print()
 
 
-def strip_metadata(ruta: Path) -> None:
+def strip_metadata(ruta: Path, forzar: bool = False) -> None:
     """Guarda una copia de la imagen SIN metadata EXIF con sufijo _clean."""
     require("PIL", DEPENDENCIAS["PIL"])
     from PIL import Image
@@ -191,7 +192,7 @@ def strip_metadata(ruta: Path) -> None:
         sys.exit(1)
 
     # Determinar ruta de salida: mismo directorio, sufijo _clean, misma extensión
-    ruta_salida = ruta.with_stem(ruta.stem + "_clean")
+    ruta_salida = verificar_salida(ruta.with_stem(ruta.stem + "_clean"), forzar, (ruta,))
 
     console.print(f"[yellow]Eliminando metadata de:[/yellow] {ruta.name}")
 
@@ -232,10 +233,12 @@ def run() -> None:
         help="Guardar copia sin metadata EXIF con sufijo _clean",
     )
 
+    parser.add_argument("--force", action="store_true", help=AYUDA_FORCE)
+
     args = parser.parse_args()
     ruta = Path(args.input)
 
     if args.strip:
-        strip_metadata(ruta)
+        strip_metadata(ruta, args.force)
     else:
         mostrar_metadata(ruta)

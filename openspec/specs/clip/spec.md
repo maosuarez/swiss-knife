@@ -2,7 +2,7 @@
 
 Performs lossless trimming of audio and video files by timestamp without re-encoding, preserving original quality.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Timestamp format support
 The system SHALL accept start and end times in multiple formats: HH:MM:SS, MM:SS, or integer seconds.

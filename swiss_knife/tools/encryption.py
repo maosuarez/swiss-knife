@@ -23,6 +23,7 @@ import sys
 import argparse
 from pathlib import Path
 import base64
+import binascii
 import string
 import math
 import urllib.parse
@@ -30,6 +31,8 @@ import html as html_module
 from itertools import permutations
 
 from swiss_knife.core.deps import require
+from swiss_knife.core.respuesta import AYUDA_JSON, respuesta_json
+from swiss_knife.core.salida import AYUDA_FORCE, verificar_salida
 
 
 # ─── Dependencias ─────────────────────────────────────────────────────────────
@@ -40,13 +43,18 @@ DEPENDENCIAS = {
 
 # ─── CIFRADOS ────────────────────────────────────────────────────────────────
 
+def _es_letra(c: str) -> bool:
+    """Solo A-Z/a-z se cifran; ñ y vocales con tilde se conservan intactas."""
+    return c.isascii() and c.isalpha()
+
+
 # --- César ---
 def caesar(text, shift, decrypt=False):
     if decrypt:
         shift = -shift
     result = ""
     for c in text:
-        if c.isalpha():
+        if _es_letra(c):
             base = ord('A') if c.isupper() else ord('a')
             result += chr((ord(c) - base + shift) % 26 + base)
         else:
@@ -60,11 +68,13 @@ def caesar_bruteforce(text):
 
 # --- Vigenère ---
 def vigenere(text, key, decrypt=False):
+    if not (key.isascii() and key.isalpha()):
+        raise ValueError("la clave de Vigenère solo admite letras A-Z")
     key = key.lower()
     result = ""
     j = 0
     for c in text:
-        if c.isalpha():
+        if _es_letra(c):
             shift = ord(key[j % len(key)]) - ord('a')
             if decrypt:
                 shift = -shift
@@ -80,7 +90,7 @@ def vigenere_dict_attack(text, dict_path):
     words = Path(dict_path).read_text(encoding="utf-8", errors="ignore").splitlines()
     results = []
     for word in words:
-        if word.isalpha():
+        if word.isascii() and word.isalpha():
             dec = vigenere(text, word, decrypt=True)
             if " " in dec:  # heurística simple
                 results.append(f"{word}: {dec}")
@@ -89,9 +99,20 @@ def vigenere_dict_attack(text, dict_path):
 
 # --- Base64 ---
 def b64(text, decrypt=False):
-    if decrypt:
-        return base64.b64decode(text.encode()).decode(errors="ignore")
-    return base64.b64encode(text.encode()).decode()
+    """Codifica texto o bytes; al decodificar tolera espacios, base64url y falta de '='."""
+    if not decrypt:
+        datos = text if isinstance(text, bytes) else text.encode()
+        return base64.b64encode(datos).decode()
+
+    limpio = "".join(text.split()).replace("-", "+").replace("_", "/").rstrip("=")
+    try:
+        datos = base64.b64decode(limpio + "=" * (-len(limpio) % 4), validate=True)
+    except (binascii.Error, ValueError) as exc:
+        raise ValueError("la entrada no es Base64 válido") from exc
+    try:
+        return datos.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        raise ValueError("el contenido decodificado es binario, no texto UTF-8") from exc
 
 
 # --- Afín ---
@@ -105,19 +126,20 @@ def modinv(a, m):
 def affine(text, a, b, decrypt=False):
     # 'a' debe ser coprimo con 26 para que el cifrado sea invertible
     if math.gcd(a, 26) != 1:
-        return f"Error afín: 'a'={a} no es coprimo con 26. Valores válidos: 1,3,5,7,9,11,15,17,19,21,23,25"
+        raise ValueError(f"'a'={a} no es coprimo con 26. Valores válidos: 1,3,5,7,9,11,15,17,19,21,23,25")
     result = ""
     if decrypt:
         inv = modinv(a, 26)
         # inv nunca será None aquí porque ya validamos gcd(a,26)==1 arriba
     for c in text:
-        if c.isalpha():
+        if _es_letra(c):
             x = ord(c.lower()) - ord('a')
             if decrypt:
                 val = (inv * (x - b)) % 26
             else:
                 val = (a * x + b) % 26
-            result += chr(val + ord('a'))
+            letra = chr(val + ord('a'))
+            result += letra.upper() if c.isupper() else letra
         else:
             result += c
     return result
@@ -199,18 +221,21 @@ def columnar(text, key, decrypt=False):
 # ─── Lógica principal ─────────────────────────────────────────────────────────
 
 def do_something(input_data, option: str) -> str:
+    """Aplica la operación pedida. Lanza ValueError si la opción o los datos no sirven."""
+    algo, _, resto = option.partition(":")
+    mode, *params = resto.split(":")
 
     if isinstance(input_data, Path):
+        if (algo, mode) == ("base64", "enc"):
+            return b64(input_data.read_bytes())  # admite binarios sin corromperlos
         text = input_data.read_text(encoding="utf-8", errors="ignore")
     else:
         text = input_data
 
-    try:
-        parts = option.split(":")
-        if len(parts) < 2:
-            return "Algoritmo o modo no soportado"
-        algo, mode, *params = parts
+    if algo in {"base64", "affine", "rail", "columnar"} and mode not in {"enc", "dec"}:
+        raise ValueError(f"modo no soportado para {algo}: '{mode}' (usa enc o dec)")
 
+    try:
         if algo == "caesar":
             if mode == "enc":
                 return caesar(text, int(params[0]))
@@ -232,19 +257,19 @@ def do_something(input_data, option: str) -> str:
 
         elif algo == "affine":
             if len(params) < 2:
-                return "Affine requiere dos parámetros: --option affine:enc:<a>:<b>"
+                raise ValueError("Affine requiere dos parámetros: --option affine:enc:<a>:<b>")
             a, b = int(params[0]), int(params[1])
             return affine(text, a, b, decrypt=(mode == "dec"))
 
         elif algo == "rail":
             if not params:
-                return "Rail Fence requiere el número de rieles: --option rail:enc:<rieles>"
+                raise ValueError("Rail Fence requiere el número de rieles: --option rail:enc:<rieles>")
             rails = int(params[0])
             return rail_fence(text, rails, decrypt=(mode == "dec"))
 
         elif algo == "columnar":
             if not params:
-                return "Columnar requiere una clave: --option columnar:enc:<clave>"
+                raise ValueError("Columnar requiere una clave: --option columnar:enc:<clave>")
             key = params[0]
             return columnar(text, key, decrypt=(mode == "dec"))
 
@@ -270,12 +295,12 @@ def do_something(input_data, option: str) -> str:
                     f"Payload:\n{__import__('json').dumps(payload, indent=2, default=str)}"
                 )
             except Exception as e:
-                return f"JWT inválido: {e}"
+                raise ValueError(f"JWT inválido: {e}") from e
 
-    except (IndexError, ValueError) as e:
-        return f"Algoritmo o modo no soportado: parámetros incorrectos ({e})"
+    except IndexError as e:
+        raise ValueError(f"faltan parámetros en --option {option}") from e
 
-    return "Algoritmo o modo no soportado"
+    raise ValueError(f"algoritmo o modo no soportado: '{option}'")
 
 
 # ─── CLI ─────────────────────────────────────────────────────────────────────
@@ -287,7 +312,7 @@ def run() -> None:
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
 
-    parser.add_argument("input", help="Archivo o ruta de entrada")
+    parser.add_argument("input", help="Texto directo, ruta de archivo o '-' para leer desde stdin")
 
     parser.add_argument(
         "--output", "-o",
@@ -357,21 +382,44 @@ Ejemplos:
         help="Mostrar información detallada del proceso",
     )
 
+    parser.add_argument("--force", action="store_true", help=AYUDA_FORCE)
+    parser.add_argument("--json", action="store_true", help=AYUDA_JSON)
+
     args = parser.parse_args()
 
-    input_path = Path(args.input)
-    if input_path.exists():
-        text_source = input_path
+    with respuesta_json(args.json) as datos:
+        _ejecutar(args, datos)
+
+
+def _ejecutar(args: argparse.Namespace, datos: dict) -> None:
+    """Ejecuta la operación y anota en `datos` el resultado para --json."""
+    if args.output:
+        verificar_salida(args.output, args.force, (Path(args.input),))
+
+    if args.input == "-":
+        text_source, fuente = sys.stdin.read(), "stdin"
     else:
-        text_source = args.input  # texto directo
+        text_source, fuente = args.input, "texto directo"
+        try:
+            if Path(args.input).is_file():
+                text_source, fuente = Path(args.input), Path(args.input).name
+        except OSError:
+            pass  # texto demasiado largo para ser una ruta
 
-    print(f"\033[33m⏳ Procesando:\033[0m {input_path.name}")
+    # Los mensajes van a stderr: stdout contiene solo el resultado (pipeable)
+    print(f"\033[33m⏳ Procesando:\033[0m {fuente}", file=sys.stderr)
 
-    result = do_something(text_source, args.option)
+    try:
+        result = do_something(text_source, args.option)
+    except ValueError as e:
+        print(f"\033[31m✗ Error: {e}\033[0m", file=sys.stderr)
+        sys.exit(1)
 
-    print(f"\033[32m✓ Resultado:\033[0m {result}")
+    datos["result"] = result
+    print(result)
 
     if args.output:
         out = Path(args.output)
         out.write_text(result, encoding="utf-8")
-        print(f"\033[36m💾 Guardado en: {out.resolve()}\033[0m")
+        datos["output"] = str(out.resolve())
+        print(f"\033[36m💾 Guardado en: {out.resolve()}\033[0m", file=sys.stderr)

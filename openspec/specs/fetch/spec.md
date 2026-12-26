@@ -2,7 +2,7 @@
 
 Downloads and extracts clean, readable text from web pages, stripping HTML markup and navigation elements.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: URL download as plain text
 The system SHALL fetch a URL and output its content as clean, readable plain text.

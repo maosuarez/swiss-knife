@@ -32,6 +32,7 @@ from bs4 import BeautifulSoup
 from rich.console import Console
 
 from swiss_knife.core.deps import require
+from swiss_knife.core.salida import AYUDA_FORCE, verificar_salida
 
 console = Console(stderr=True)
 
@@ -133,7 +134,12 @@ def run() -> None:
         help="Usar trafilatura para extraer el articulo principal (requiere: pip install trafilatura)",
     )
 
+    parser.add_argument("--force", action="store_true", help=AYUDA_FORCE)
+
     args = parser.parse_args()
+
+    if args.output:
+        verificar_salida(args.output, args.force)
 
     console.print(f"[yellow]⏳ Descargando:[/yellow] {args.url}")
     html = descargar(args.url, args.timeout)

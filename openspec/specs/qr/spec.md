@@ -2,7 +2,7 @@
 
 Generates QR codes from text, URLs, or data with configurable visual styling and output formats.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: QR code generation
 The system SHALL encode text, URLs, or arbitrary data as a QR code.

@@ -53,3 +53,14 @@ The system MUST ensure stdout and stderr use UTF-8 encoding on Windows to suppor
 #### Scenario: UTF-8 output on Windows
 - **WHEN** a tool prints box-drawing or emoji characters (e.g., in a banner)
 - **THEN** the output is correctly rendered instead of garbled or replaced with replacement characters
+
+### Requirement: JSON output
+The `texts`, `crypto`, `compress`, and `qr` tools SHALL accept `--json` and print a single JSON object to stdout.
+
+#### Scenario: Successful operation
+- **WHEN** user runs `knife texts essay.txt --count --json`
+- **THEN** stdout is a JSON object with `ok` set to true and the metrics under `data`
+
+#### Scenario: Failed operation
+- **WHEN** the operation fails
+- **THEN** stdout is a JSON object with `ok` set to false and `error`, and the exit code is 1

@@ -45,6 +45,7 @@ import tomllib
 from pathlib import Path
 
 from swiss_knife.core.deps import require, require_binary
+from swiss_knife.core.salida import AYUDA_FORCE, salida_protegida
 
 
 # ─── Dependencias ─────────────────────────────────────────────────────────────
@@ -66,6 +67,7 @@ BINARIOS = {
 def _run(cmd: list[str], verbose: bool = False) -> None:
     result = subprocess.run(
         cmd,
+        stdin=subprocess.DEVNULL,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE if not verbose else None,
     )
@@ -251,12 +253,18 @@ def _pretty_print(input_path: Path) -> None:
 
 
 def transform(input_path: Path, to: str, args) -> Path:
-    src = input_path.suffix.lower().lstrip(".")
-
+    """Convierte el archivo sin pisar salidas existentes (salvo args.force)."""
     if to == "audio":
         to = "mp3"
 
     output = input_path.with_suffix(f".{to}")
+    with salida_protegida(output, getattr(args, "force", False), (input_path,)):
+        return _despachar(input_path, to, output, args)
+
+
+def _despachar(input_path: Path, to: str, output: Path, args) -> Path:
+    """Elige el conversor según las extensiones de origen y destino."""
+    src = input_path.suffix.lower().lstrip(".")
 
     if _is_audio(src) and to in AUDIO_TARGETS:
         return _convert_audio(input_path, to, output, args.bitrate, args.verbose)
@@ -340,6 +348,8 @@ def run() -> None:
     parser.add_argument("--pretty", action="store_true",
                         help="Pretty-print JSON/YAML/TOML sin convertir")
     parser.add_argument("--verbose", "-v", action="store_true")
+
+    parser.add_argument("--force", action="store_true", help=AYUDA_FORCE)
 
     args = parser.parse_args()
 

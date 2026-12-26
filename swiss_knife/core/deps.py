@@ -16,10 +16,11 @@ def _imprimir_error_instalacion(
     """Muestra un error de dependencia faltante con instrucciones de instalación."""
     try:
         from rich.console import Console
+        from rich.markup import escape
 
         consola = Console(stderr=stderr)
         consola.print(f"[red]{mensaje}[/red]")
-        consola.print(f"  Instala con:  [cyan]{comando}[/cyan]")
+        consola.print(f"  Instala con:  [cyan]{escape(comando)}[/cyan]")  # conserva corchetes: .[gui]
         if nota_extra:
             consola.print(f"  {nota_extra}")
     except ImportError:

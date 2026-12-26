@@ -36,6 +36,8 @@ from collections import Counter
 from pathlib import Path
 
 from swiss_knife.core.deps import require
+from swiss_knife.core.respuesta import AYUDA_JSON, respuesta_json
+from swiss_knife.core.salida import AYUDA_FORCE, verificar_salida
 
 
 # ─── Dependencias ─────────────────────────────────────────────────────────────
@@ -65,10 +67,11 @@ PALABRAS_VACIAS = {
 }
 
 PATRON_EMAIL = re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")
-PATRON_URL = re.compile(r"https?://[^\s<>\"'()]+")
+PATRON_URL = re.compile(r"https?://[^\s<>\"'()]*[^\s<>\"'().,;:!?]")
 PATRON_TELEFONO = re.compile(r"(?<!\w)(?:\+?\d{1,3}[\s.-]?)?(?:\(?\d{2,4}\)?[\s.-]?)?\d{3,4}[\s.-]?\d{3,4}(?!\w)")
 PATRON_NUMERO = re.compile(r"-?\d+(?:[.,]\d+)?")
-PATRON_PALABRA = re.compile(r"[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+(?:['-][A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+)*")
+PATRON_PALABRA = re.compile(r"[^\W\d_]+(?:['-][^\W\d_]+)*")
+PATRON_BORDES = re.compile(r"^[\W_]+|[\W_]+$")
 
 
 # ─── Lectura de entrada ───────────────────────────────────────────────────────
@@ -136,11 +139,27 @@ def reemplazar_texto(texto: str, viejo: str, nuevo: str, usar_regex: bool) -> st
     return texto.replace(viejo, nuevo)
 
 
+def _parece_telefono(candidato: str) -> bool:
+    """Descarta cantidades, fechas e identificadores que no tienen forma de teléfono."""
+    digitos = re.sub(r"\D", "", candidato)
+    if candidato.startswith("+"):
+        return True
+    if candidato.isdigit():
+        return len(digitos) >= 10
+    if re.fullmatch(r"\d{1,3}(?:\.\d{3})+", candidato):
+        return False  # miles: 1.500.000
+    if re.fullmatch(r"(?:19|20)\d{2}[\s-](?:19|20)\d{2}", candidato):
+        return False  # rango de años: 2010-2015
+    return len(digitos) >= 7
+
+
 def redactar_sensibles(texto: str) -> str:
     """Oculta URLs, correos electrónicos y teléfonos con marcadores genéricos."""
     resultado = PATRON_URL.sub("[URL]", texto)
     resultado = PATRON_EMAIL.sub("[EMAIL]", resultado)
-    resultado = PATRON_TELEFONO.sub("[TEL]", resultado)
+    resultado = PATRON_TELEFONO.sub(
+        lambda m: "[TEL]" if _parece_telefono(m.group()) else m.group(), resultado
+    )
     return resultado
 
 
@@ -205,9 +224,24 @@ def aplicar_transformaciones(texto: str, args: argparse.Namespace) -> str:
 
 # ─── Funciones de análisis y extracción ───────────────────────────────────────
 
+def _normalizar(texto: str) -> str:
+    """Unifica acentos compuestos y apóstrofos tipográficos (’ → ')."""
+    return unicodedata.normalize("NFC", texto).replace("’", "'").replace("ʼ", "'")
+
+
+def extraer_palabras(texto: str) -> list[str]:
+    """Separa por espacios y rayas (—), como un procesador de texto.
+
+    Cuenta números, contracciones y compuestos con guion como una palabra;
+    ignora los fragmentos que solo tienen signos.
+    """
+    fragmentos = re.split(r"[\s—]+", _normalizar(texto))
+    return [p for f in fragmentos if (p := PATRON_BORDES.sub("", f))]
+
+
 def calcular_metricas(texto: str, idioma: str = "es") -> dict:
     """Calcula conteos, tiempo de lectura, riqueza léxica y palabras frecuentes."""
-    palabras = PATRON_PALABRA.findall(texto)
+    palabras = extraer_palabras(texto)
     palabras_min = [p.lower() for p in palabras]
     unicas = set(palabras_min)
 
@@ -216,7 +250,7 @@ def calcular_metricas(texto: str, idioma: str = "es") -> dict:
     oraciones = [o for o in re.split(r"[.!?]+(?:\s+|$)", texto.strip()) if o.strip()] if texto.strip() else []
 
     vacias = PALABRAS_VACIAS.get(idioma, PALABRAS_VACIAS["es"])
-    filtradas = [p for p in palabras_min if len(p) > 1 and p not in vacias]
+    filtradas = [p for p in palabras_min if len(p) > 1 and p not in vacias and not p.isdigit()]
     frecuencias = Counter(filtradas).most_common(10)
 
     total_palabras = len(palabras)
@@ -262,14 +296,15 @@ def revisar_ortografia(texto: str, idioma: str) -> list[dict]:
     hallazgos: dict[str, dict] = {}
     for num_linea, linea in enumerate(texto.splitlines(), start=1):
         # Omitir URLs y correos para no reportarlos como faltas ortográficas
-        linea_limpia = PATRON_URL.sub(" ", linea)
+        linea_limpia = PATRON_URL.sub(" ", _normalizar(linea))
         linea_limpia = PATRON_EMAIL.sub(" ", linea_limpia)
 
         for palabra in PATRON_PALABRA.findall(linea_limpia):
             if palabra.isupper() and len(palabra) > 1:
                 continue  # Ignorar siglas en mayúsculas
             clave = palabra.lower()
-            if clave in corrector:
+            # Un compuesto (well-known) es válido si lo son todas sus partes
+            if clave in corrector or all(parte in corrector for parte in clave.split("-")):
                 continue
             if clave not in hallazgos:
                 candidatos = corrector.candidates(clave) or set()
@@ -409,9 +444,6 @@ def _hay_transformacion(args: argparse.Namespace) -> bool:
 
 
 def run() -> None:
-    from rich.console import Console
-
-    consola = Console()
     parser = argparse.ArgumentParser(
         prog="knife texts",
         description=__doc__,
@@ -480,8 +512,20 @@ def run() -> None:
         help="Idioma para --check y stopwords de --stats (default: es)",
     )
 
+    parser.add_argument("--force", action="store_true", help=AYUDA_FORCE)
+    parser.add_argument("--json", action="store_true", help=AYUDA_JSON)
+
     args = parser.parse_args()
 
+    with respuesta_json(args.json) as datos:
+        _ejecutar(args, datos)
+
+
+def _ejecutar(args: argparse.Namespace, datos: dict) -> None:
+    """Ejecuta la operación y anota en `datos` el resultado para --json."""
+    from rich.console import Console
+
+    consola = Console()
     try:
         texto, fuente = leer_entrada(args.input)
     except ValueError as exc:
@@ -490,6 +534,9 @@ def run() -> None:
 
     hay_analisis = any([args.count, args.stats, args.extract is not None, args.check])
     hay_transf = _hay_transformacion(args)
+
+    if args.output:
+        verificar_salida(args.output, args.force)
 
     if hay_transf:
         try:
@@ -501,9 +548,11 @@ def run() -> None:
     if args.extract:
         items = extraer_entidades(texto, args.extract)
         salida_texto = "\n".join(items)
+        datos["items"] = items
         if args.output:
             out = Path(args.output)
             out.write_text(salida_texto + ("\n" if salida_texto else ""), encoding="utf-8")
+            datos["output"] = str(out.resolve())
             consola.print(f"[green]✓ {len(items)} elemento(s) guardados en:[/green] [cyan]{out.resolve()}[/cyan]")
         elif items:
             print(salida_texto)
@@ -513,16 +562,19 @@ def run() -> None:
 
     if args.check:
         errores = revisar_ortografia(texto, args.lang)
+        datos["errors"] = errores
         mostrar_ortografia(errores, fuente, args.lang)
         return
 
     if args.stats:
         metricas = calcular_metricas(texto, args.lang)
+        datos.update(metricas)
         mostrar_estadisticas(metricas, fuente)
         return
 
     if args.count or (not hay_analisis and not hay_transf):
         metricas = calcular_metricas(texto, args.lang)
+        datos.update(metricas)
         mostrar_conteo(metricas, fuente)
         return
 
@@ -530,6 +582,8 @@ def run() -> None:
     if args.output:
         out = Path(args.output)
         out.write_text(texto, encoding="utf-8")
+        datos["output"] = str(out.resolve())
         consola.print(f"[green]✓ Guardado en:[/green] [cyan]{out.resolve()}[/cyan]")
     else:
+        datos["text"] = texto
         print(texto)

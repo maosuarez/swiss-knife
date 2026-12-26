@@ -2,7 +2,7 @@
 
 Generates cryptographically secure secrets including passwords, passphrases, and UUIDs for use in applications and security contexts.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Secure password generation
 The system SHALL generate random passwords using the `secrets` module with configurable length and character sets.

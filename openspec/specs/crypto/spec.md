@@ -2,7 +2,7 @@
 
 Implements classical cipher encryption, decryption, and cryptanalysis attacks, plus modern codec operations for educational and text processing purposes.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Classical cipher support
 The system SHALL support the following classical ciphers: Caesar, Vigenere, Affine, Rail Fence, and Columnar.
@@ -54,3 +54,17 @@ The system SHALL output the result as plain text, suitable for piping or termina
 #### Scenario: Output suitable for piping
 - **WHEN** user runs `knife crypto "hello" --cipher base64 --mode encrypt`
 - **THEN** the output is clean text without extra formatting or colors in plain mode
+
+### Requirement: Clean result stream
+The system SHALL write only the result to stdout and all messages to stderr.
+
+#### Scenario: Piped Base64
+- **WHEN** user runs `knife crypto "hola" --option base64:enc` with stdout piped
+- **THEN** stdout contains only `aG9sYQ==`
+
+### Requirement: Failures are detectable
+The system MUST exit with code 1 when the option or input is invalid.
+
+#### Scenario: Invalid Base64
+- **WHEN** user runs `knife crypto "%%%" --option base64:dec`
+- **THEN** system prints an error to stderr and exits with code 1

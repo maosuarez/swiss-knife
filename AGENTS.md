@@ -72,6 +72,14 @@ Each tool is completely independent:
 - No ad-hoc shared utility modules (`swiss_knife/utils/` is forbidden); cross-cutting CLI infrastructure lives exclusively in `swiss_knife/core/`
 - Duplicate domain logic or use command-line tools (like `ffmpeg`) rather than cross-tool imports
 
+### Output Safety, JSON, and GUI
+
+- Tools that write files MUST offer `--force` and check the target with `verificar_salida()` or `salida_protegida()` from `swiss_knife.core.salida`
+- `--json` output goes through `respuesta_json()` from `swiss_knife.core.respuesta`
+- Subprocesses MUST NOT inherit stdin: in the MCP server it carries the protocol
+- `swiss_knife/gui/` may import tools; tools MUST NOT import the GUI. Slow work runs in `Tarea`, outside the UI thread
+- MCP functions MUST validate every path with `_entrada()`, `_salida()`, or `_ruta_permitida()`
+
 ### No Nested Subcommands
 
 The CLI dispatcher does not support subcommands. All tool functionality is accessed via top-level flags, not nested commands. Example:

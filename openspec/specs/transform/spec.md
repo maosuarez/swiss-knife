@@ -2,7 +2,7 @@
 
 Converts files between multiple formats across media, documents, and structured data types in a single unified tool.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Audio and video format conversion
 The system SHALL convert between common audio formats (MP3, WAV, FLAC, etc.) and video formats (MP4, MKV, AVI, etc.) using ffmpeg.

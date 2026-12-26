@@ -2,7 +2,7 @@
 
 Removes or replaces backgrounds in images using local AI-powered background detection, without requiring external services.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Background removal
 The system SHALL accept an image file path and remove its background, producing a PNG with alpha channel transparency.

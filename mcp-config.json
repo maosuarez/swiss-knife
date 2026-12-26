@@ -1,13 +1,11 @@
 {
-  "swiss-knife": {
-    "command": "conda",
-    "args": [
-      "run",
-      "-n",
-      "tools-env",
-      "--no-capture-output",
-      "python",
-      "C:/Users/maosu/Programas/swiss-knife/knife_mcp_server.py"
-    ]
+  "mcpServers": {
+    "swiss-knife": {
+      "command": "C:\\Users\\YOUR_USER\\AppData\\Local\\Programs\\Swiss Knife\\knife-mcp.exe",
+      "args": [],
+      "env": {
+        "KNIFE_ALLOWED_DIRS": "C:\\Users\\YOUR_USER\\Documents\\Claude;C:\\Users\\YOUR_USER\\Pictures"
+      }
+    }
   }
 }

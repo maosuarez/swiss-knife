@@ -2,7 +2,7 @@
 
 Reads and displays image metadata (EXIF, XMP, IPTC) or removes it for privacy protection.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Metadata reading
 The system SHALL read and display all available metadata from image files including EXIF, XMP, and IPTC data.

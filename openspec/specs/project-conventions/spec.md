@@ -2,7 +2,7 @@
 
 Establishes project-wide conventions and standards for code style, tool development, dependency management, and operational patterns that all contributors must follow.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Code language and comments
 All code and code comments SHALL be written in Spanish unless documenting open-source APIs or external services.

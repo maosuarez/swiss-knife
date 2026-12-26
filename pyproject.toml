@@ -40,6 +40,7 @@ pdf        = ["pdf2docx==0.5.8", "pdfminer.six>=20221105"]
 web        = ["trafilatura>=1.6.0"]
 crypto     = ["PyJWT>=2.8.0"]
 texts      = ["pyspellchecker>=0.8.0"]
+gui        = ["PySide6-Essentials>=6.6"]
 all = [
     "openai-whisper>=20231117", "SpeechRecognition>=3.10.0", "pydub>=0.25.1",
     "pyannote.audio>=3.1",
@@ -54,6 +55,13 @@ all = [
 knife = "swiss_knife.cli:main"
 knife-mcp = "swiss_knife.mcp_server:main"
 
+# gui-scripts: en Windows abre la ventana sin una consola detrás
+[project.gui-scripts]
+knife-gui = "swiss_knife.gui.app:main"
+
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["swiss_knife*"]
+
+[tool.setuptools.package-data]
+"swiss_knife.gui" = ["recursos/*.svg"]

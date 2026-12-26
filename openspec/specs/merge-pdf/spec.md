@@ -2,7 +2,7 @@
 
 Combines, splits, and extracts pages from PDF files without losing quality or metadata integrity.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Merge multiple PDFs
 The system SHALL combine multiple PDF files in specified order into a single output PDF.

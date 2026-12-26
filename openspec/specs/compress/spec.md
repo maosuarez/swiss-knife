@@ -2,7 +2,7 @@
 
 Reduces file size for images and videos with configurable quality settings and reporting of compression results.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Image compression
 The system SHALL compress images using Pillow or oxipng, supporting common formats (JPEG, PNG, WEBP).
@@ -49,3 +49,17 @@ Quality values MUST be within valid range (typically 1-100 for images, 1-51 for 
 #### Scenario: Invalid quality value error
 - **WHEN** user runs `knife compress image.jpg --quality 150`
 - **THEN** system displays an error indicating valid range
+
+### Requirement: Results are always smaller
+The system MUST NOT save a compressed file that is not smaller than the original.
+
+#### Scenario: Already optimized file
+- **WHEN** compression yields a file of equal or greater size
+- **THEN** system reports it, saves nothing, and exits with code 0
+
+### Requirement: Video quality mapping
+The system SHALL map quality 85 to CRF 28 and quality 100 to CRF 18 for H.265.
+
+#### Scenario: Default quality
+- **WHEN** user runs `knife compress video.mp4`
+- **THEN** system encodes with CRF 28

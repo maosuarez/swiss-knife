@@ -6,6 +6,7 @@ import subprocess
 from rich.console import Console
 
 from swiss_knife.core.deps import require_binary
+from swiss_knife.core.salida import AYUDA_FORCE, salida_protegida
 
 console = Console()
 
@@ -23,7 +24,7 @@ BINARIOS = {
 
 # ─── Helpers ─────────────────────────────────────────────────────────────────
 def _run(cmd):
-    result = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    result = subprocess.run(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     if result.returncode != 0:
         print(result.stderr.decode())
         sys.exit(1)
@@ -76,7 +77,8 @@ def do_something(input_path: Path, start: str, end: str, args) -> Path:
 
     cmd.append(str(output))
 
-    _run(cmd)
+    with salida_protegida(output, args.force, (input_path,)):
+        _run(cmd)
     return output
 
 
@@ -119,6 +121,8 @@ Ejemplos:
 
     parser.add_argument("--verbose", "-v",
                         action="store_true")
+
+    parser.add_argument("--force", action="store_true", help=AYUDA_FORCE)
 
     args = parser.parse_args()
 

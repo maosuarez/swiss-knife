@@ -2,7 +2,7 @@
 
 Computes cryptographic hashes of strings or files using various algorithms for integrity verification and deduplication.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: String hashing
 The system SHALL compute hashes of text strings passed directly as arguments.

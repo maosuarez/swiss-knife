@@ -2,7 +2,7 @@
 
 Converts audio and video files into text transcripts with optional timestamps and speaker identification using local or cloud-based speech recognition.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Audio and video transcription
 The system SHALL accept audio and video file paths and convert them to timestamped text transcripts.

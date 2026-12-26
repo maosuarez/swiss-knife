@@ -2,7 +2,7 @@
 
 Provides text transformation, cleaning, extraction, statistical analysis, and local spell-checking for strings, files, or standard input.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Dual text, file, and stdin input
 The system SHALL accept input as a file path (auto-detected if the path exists as a file), a direct text string, or standard input (`stdin` / `-`).
@@ -39,3 +39,21 @@ The system SHALL support `--check` with `--lang {es,en}` (default `es`) using `p
 #### Scenario: Missing pyspellchecker dependency
 - **WHEN** user runs `knife texts notes.txt --check` without `pyspellchecker` installed
 - **THEN** system displays installation instructions (`pip install pyspellchecker`) and exits with code 1
+
+### Requirement: Word counting rules
+The system SHALL count whitespace-separated fragments that contain a letter or digit, treating contractions with straight or curly apostrophes, hyphenated compounds, and numbers as one word each.
+
+#### Scenario: Curly apostrophe
+- **WHEN** user counts `I don’t like it`
+- **THEN** system reports 4 words
+
+#### Scenario: Numbers count
+- **WHEN** user counts `I bought 3 red apples`
+- **THEN** system reports 5 words
+
+### Requirement: Phone redaction precision
+The system SHALL mask phone-shaped numbers and MUST leave dates, amounts, and year ranges unchanged.
+
+#### Scenario: Amount is kept
+- **WHEN** user redacts `300 123 4567 vale 1500000`
+- **THEN** system outputs `[TEL] vale 1500000`

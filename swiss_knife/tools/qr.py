@@ -18,8 +18,11 @@ Ejemplos:
 
 import sys
 import argparse
+from pathlib import Path
 
 from swiss_knife.core.deps import require
+from swiss_knife.core.respuesta import AYUDA_JSON, respuesta_json
+from swiss_knife.core.salida import AYUDA_FORCE, verificar_salida
 
 
 # ─── Dependencias ─────────────────────────────────────────────────────────────
@@ -49,22 +52,22 @@ def _get_ecc(nivel: str):
 
 # ─── Lógica principal ─────────────────────────────────────────────────────────
 
+def crear_qr(text: str, ecc: str = "M", size: int = 10):
+    """Construye el objeto QR listo para renderizar (lo comparten CLI e interfaz)."""
+    qrcode = require("qrcode", DEPENDENCIAS["qrcode"])
+    qr = qrcode.QRCode(error_correction=_get_ecc(ecc), box_size=size, border=4)
+    qr.add_data(text)
+    qr.make(fit=True)
+    return qr
+
+
 def generar_qr(text: str, output: str | None, fg_color: str, bg_color: str,
                ecc: str, size: int) -> None:
     """Genera el QR: ASCII en terminal o PNG en disco según si se pasa output."""
     from rich.console import Console
     console = Console()
 
-    qrcode = require("qrcode", DEPENDENCIAS["qrcode"])
-    error_correction = _get_ecc(ecc)
-
-    qr = qrcode.QRCode(
-        error_correction=error_correction,
-        box_size=size,
-        border=4,
-    )
-    qr.add_data(text)
-    qr.make(fit=True)
+    qr = crear_qr(text, ecc, size)
 
     if output:
         # Guardar imagen PNG con colores personalizados
@@ -109,7 +112,21 @@ def run():
     parser.add_argument("--size", type=int, default=10, metavar="PX",
                         help="Tamaño de cada módulo en px para PNG (default: 10)")
 
+    parser.add_argument("--force", action="store_true", help=AYUDA_FORCE)
+    parser.add_argument("--json", action="store_true", help=AYUDA_JSON)
+
     args = parser.parse_args()
+
+    with respuesta_json(args.json) as datos:
+        _ejecutar(args, datos)
+
+
+def _ejecutar(args: argparse.Namespace, datos: dict) -> None:
+    """Ejecuta la operación y anota en `datos` el resultado para --json."""
+    if args.json and not args.output:
+        raise ValueError("--json requiere -o para guardar la imagen")
+    if args.output:
+        verificar_salida(args.output, args.force)
 
     generar_qr(
         text=args.text,
@@ -119,3 +136,5 @@ def run():
         ecc=args.ecc,
         size=args.size,
     )
+    if args.output:
+        datos.update(output=str(Path(args.output).resolve()), text=args.text)

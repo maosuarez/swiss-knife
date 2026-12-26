@@ -28,6 +28,7 @@ from datetime import date
 from pathlib import Path
 
 from swiss_knife.core.deps import require
+from swiss_knife.core.salida import AYUDA_FORCE, verificar_salida
 
 
 # ─── Dependencias ─────────────────────────────────────────────────────────────
@@ -398,6 +399,8 @@ def run() -> None:
         help="Mostrar detalles del proceso",
     )
 
+    parser.add_argument("--force", action="store_true", help=AYUDA_FORCE)
+
     args = parser.parse_args()
 
     # ── Validar archivo de entrada ────────────────────────────────────────────
@@ -416,6 +419,10 @@ def run() -> None:
     if args.diarize and args.engine == "google":
         print("\033[31m✗ --diarize solo está disponible con --engine whisper.\033[0m")
         sys.exit(1)
+
+    # Validar la salida antes de una transcripción potencialmente larga
+    if args.output:
+        verificar_salida(args.output, args.force, (input_path,))
 
     # ── Ejecutar transcripción ────────────────────────────────────────────────
     if args.engine == "whisper":

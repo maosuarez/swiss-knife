@@ -2,7 +2,7 @@
 
 Identifies duplicate files within a directory tree by comparing file sizes and SHA-256 hashes.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Duplicate detection
 The system SHALL scan a directory tree and identify files with identical content (same SHA-256 hash).

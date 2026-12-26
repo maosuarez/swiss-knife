@@ -1,0 +1,56 @@
+name: Windows installer
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+    - uses: actions/checkout@v4
+
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.11"
+
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install ".[gui,crypto]" pyinstaller
+
+    - name: Build executables
+      run: pyinstaller packaging/swiss-knife.spec --noconfirm
+
+    - name: Smoke test
+      shell: bash
+      run: |
+        set -e
+        dist/SwissKnife/knife.exe --list
+        dist/SwissKnife/knife.exe qr "hola" -o qr.png --json
+        test "$(dist/SwissKnife/knife.exe crypto hola --option base64:enc 2>/dev/null | tr -d '\r')" = "aG9sYQ=="
+        dist/SwissKnife/knife.exe texts "I don't knwo" --check --lang en --json
+        # La ventana debe seguir abierta al cabo de unos segundos
+        dist/SwissKnife/knife-gui.exe & pid=$!
+        sleep 8
+        kill -0 $pid
+        kill $pid
+
+    - name: Build installer
+      shell: pwsh
+      run: |
+        choco install innosetup --no-progress -y
+        if ($LASTEXITCODE) { exit $LASTEXITCODE }
+        $version = python -c "from swiss_knife import __version__; print(__version__)"
+        & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DVersion=$version" packaging\swiss-knife.iss
+        if ($LASTEXITCODE) { exit $LASTEXITCODE }
+
+    - uses: actions/upload-artifact@v4
+      with:
+        name: SwissKnife-setup
+        path: dist/SwissKnife-*-setup.exe
+        if-no-files-found: error
