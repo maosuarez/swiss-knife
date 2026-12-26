@@ -37,8 +37,18 @@ pip install -e ".[gui,crypto]"
 Para abrir la aplicación:
 
 ```bash
-knife-gui
+knife gui
 ```
+
+### En WSL
+
+Si la instalaste dentro de WSL 2, la ventana se abre en tu escritorio de Windows. Para agregarla también al menú Inicio de Windows:
+
+```bash
+knife gui --install
+```
+
+Pide tu contraseña de `sudo` porque Windows solo ve los accesos guardados en carpetas del sistema. La aplicación sigue ejecutándose en WSL, con las herramientas que tengas ahí. Repite el comando si mueves o vuelves a crear tu entorno de Python.
 
 Algunas funciones usan programas aparte, como ffmpeg para los videos. La sección **Componentes** de la aplicación muestra qué falta y cómo instalarlo.
 

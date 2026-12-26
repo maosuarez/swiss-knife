@@ -18,7 +18,7 @@ from swiss_knife.core.deps import require
 require("PySide6", "PySide6-Essentials", install_cmd='pip install -e ".[gui]"')
 
 from PySide6.QtCore import QPropertyAnimation, QSize, Qt, QThread, QTimer, QUrl, Signal
-from PySide6.QtGui import QColor, QDesktopServices, QKeySequence, QPainter, QPixmap, QShortcut
+from PySide6.QtGui import QColor, QDesktopServices, QIcon, QKeySequence, QPainter, QPixmap, QShortcut
 from PySide6.QtWidgets import (
     QApplication, QButtonGroup, QCheckBox, QColorDialog, QComboBox, QFileDialog, QFrame,
     QGraphicsDropShadowEffect, QGridLayout,
@@ -29,6 +29,7 @@ from PySide6.QtWidgets import (
 
 from swiss_knife.core.respuesta import errores_como_excepcion
 from swiss_knife.gui import estilo
+from swiss_knife.gui.comando import ICONO
 from swiss_knife.gui.iconos import icono, pintar_icono
 from swiss_knife.gui.catalogo import PRINCIPALES, SECUNDARIAS, Tarjeta, listar_componentes
 from swiss_knife.tools.compress import CompresionCancelada, comprimir_archivo
@@ -1115,6 +1116,8 @@ class Ventana(QMainWindow):
 def main() -> None:
     app = QApplication(sys.argv)
     app.setApplicationName("Swiss Knife")
+    app.setDesktopFileName("swiss-knife")  # enlaza la ventana con su .desktop
+    app.setWindowIcon(QIcon(str(ICONO)))
     app.setStyle("Fusion")
     ventana = Ventana(oscuro=app.styleHints().colorScheme() == Qt.ColorScheme.Dark)
     ventana.show()

@@ -37,8 +37,18 @@ pip install -e ".[gui,crypto]"
 To open the app:
 
 ```bash
-knife-gui
+knife gui
 ```
+
+### On WSL
+
+If you installed it inside WSL 2, the window opens on your Windows desktop. To add it to the Windows Start menu as well:
+
+```bash
+knife gui --install
+```
+
+It asks for your `sudo` password because Windows only sees shortcuts stored in system folders. The app still runs inside WSL, with the tools you have there. Run the command again if you move or recreate your Python environment.
 
 Some features use separate programs, such as ffmpeg for video. The **Componentes** section of the app shows what is missing and how to install it.
 

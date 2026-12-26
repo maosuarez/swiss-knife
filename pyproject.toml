@@ -64,4 +64,4 @@ where = ["."]
 include = ["swiss_knife*"]
 
 [tool.setuptools.package-data]
-"swiss_knife.gui" = ["recursos/*.svg"]
+"swiss_knife.gui" = ["recursos/*.svg", "recursos/*.png"]

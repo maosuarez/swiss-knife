@@ -12,12 +12,13 @@ This document provides guidance for AI agents working on Swiss Knife. It covers 
 
 ## Operational Rules
 
-### Windows and Conda Environment
+### Platforms and Conda Environment
 
-Swiss Knife targets Windows 11 native with Python 3.11 in conda environment `tools-env`. All system binaries (ffmpeg, pandoc, LibreOffice) are conda-installed, not global system binaries.
+Swiss Knife supports two environments: Windows 11 native, the primary target, and Linux inside WSL 2, where WSLg shows the GUI on the Windows desktop. The reference setup is Python 3.11 in conda environment `tools-env`. All system binaries (ffmpeg, pandoc, LibreOffice) are conda-installed, not global system binaries.
 
 - When documenting or suggesting installations, use: `conda install -c conda-forge <package>`
-- Never assume WSL or Linux paths
+- Never assume a single platform: use `pathlib`, and guard Windows-only or Linux-only code with `sys.platform`
+- WSLg publishes to the Windows Start menu only the `.desktop` files in system folders such as `/usr/share/applications`, not those in `~/.local/share/applications`
 - Reference the conda environment explicitly in error messages
 
 ### Rich Color Conventions
@@ -186,4 +187,4 @@ Questions or need clarification? Refer to:
 
 ---
 
-**Core principle:** Keep it simple, local-first, and Windows-native. When in doubt, ask.
+**Core principle:** Keep it simple, local-first, and working on both Windows and WSL. When in doubt, ask.

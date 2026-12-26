@@ -25,6 +25,7 @@ Herramientas disponibles:
     hash	    Hash de cadenas o archivos
     password	    Genera contraseñas/passphrases/UUID
     texts	    Transforma, analiza y revisa ortografía de textos
+    gui		    Abre la interfaz de escritorio (--install crea el acceso)
 """
 
 import sys
@@ -74,6 +75,7 @@ TOOLS: dict[str, tuple[str, str]] = {
     "hash": ("swiss_knife.tools.hash", "Calcula hash de cadenas o archivos (MD5·SHA·BLAKE2)"),
     "password": ("swiss_knife.tools.password", "Genera contraseñas, passphrases o UUID seguros"),
     "texts": ("swiss_knife.tools.texts", "Transforma, limpia, analiza y revisa ortografía de textos"),
+    "gui": ("swiss_knife.gui.comando", "Abre la interfaz de escritorio (--install crea el acceso en el menú)"),
 }
 
 BANNER = f"""
