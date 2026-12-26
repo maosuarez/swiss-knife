@@ -1,5 +1,7 @@
 # Using Swiss Knife with Claude
 
+**English** | [Español](MCP.es.md)
+
 | Client | Use | Why |
 |---|---|---|
 | Claude Code | [Skill](skills/swiss-knife/SKILL.md) + CLI | It can already run `knife`, and the skill loads only when needed |

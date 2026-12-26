@@ -1,44 +1,30 @@
-## Description
+<!-- Write in English or Spanish. / Escribe en inglés o español. -->
 
-Brief description of what this PR changes and why.
+## Description / Descripción
 
-## Type of Change
+<!-- What changes and why. / Qué cambia y por qué. -->
 
-- [ ] Bug fix (non-breaking change that fixes an issue)
-- [ ] New feature (non-breaking change that adds functionality)
-- [ ] Documentation update
-- [ ] Code refactoring
-- [ ] Dependencies update
+Closes #
 
-## Related Issue
+## Type of change / Tipo de cambio
 
-Closes #(issue number) if applicable.
+- [ ] Bug fix / Corrección
+- [ ] New feature / Función nueva
+- [ ] Documentation / Documentación
+- [ ] Refactoring or dependencies / Refactorización o dependencias
 
-## Changes Made
+## Testing / Pruebas
 
-- Change 1
-- Change 2
-- Change 3
+<!-- Commands you ran and their result. / Comandos que ejecutaste y su resultado. -->
 
-## Testing
+- [ ] `knife --list` still works / sigue funcionando
 
-How was this tested? Include steps to verify:
-- [ ] Manual testing: `knife <tool> ...` (describe what you tested)
-- [ ] Verified existing tools still work: `knife --list`
-- [ ] Verified no new errors in tool execution
+## Checklist / Lista de comprobación
 
-## Checklist
+- [ ] I followed the contributing guide / Seguí la guía para contribuir ([English](../CONTRIBUTING.md) | [Español](../CONTRIBUTING.es.md))
+- [ ] No unrelated changes / Sin cambios ajenos al tema
+- [ ] Documentation updated in both languages / Documentación actualizada en ambos idiomas
 
-- [ ] Code follows project conventions (Spanish comments, Rich colors)
-- [ ] No unrelated changes included
-- [ ] Tool docstrings updated if behavior changed
-- [ ] Follows the guidelines in [CONTRIBUTING.md](../CONTRIBUTING.md)
-- [ ] No logging, tests, or CI added without prior discussion
+## Screenshots / Capturas
 
-## Screenshots (if applicable)
-
-If this involves visual output, include before/after screenshots.
-
-## Additional Notes
-
-Any other context or decisions that should be noted in the review?
+<!-- If the interface or output changes. / Si cambia la interfaz o la salida. -->

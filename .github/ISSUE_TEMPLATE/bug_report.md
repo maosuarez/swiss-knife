@@ -1,43 +1,28 @@
 ---
-name: Bug Report
-about: Report a bug or unexpected behavior
+name: Bug report / Reportar un error
+about: Something doesn't work as expected / Algo no funciona como debería
 title: "[BUG] "
 labels: bug
 assignees: ''
 
 ---
 
-## Description
+<!-- Write in English or Spanish. / Escribe en inglés o español. -->
 
-A clear and concise description of what the bug is.
+## What happened / Qué pasó
 
-## Steps to Reproduce
+<!-- Include the error message. / Incluye el mensaje de error. -->
 
-Steps to reproduce the behavior:
-1. Run command: `knife ...`
-2. With input: ...
-3. Expected behavior: ...
-4. Actual behavior: ...
+## Steps to reproduce / Pasos para reproducirlo
 
-## Expected Behavior
+1. `knife ...`
 
-What should happen?
+## What you expected / Qué esperabas
 
-## Actual Behavior
+## Environment / Entorno
 
-What actually happened? Include error messages or unexpected output.
+- System / Sistema:
+- `knife --version`:
+- Python:
 
-## Environment
-
-- OS: Windows 11 / Linux / macOS
-- Python version: 3.11.x
-- Swiss Knife version: (output of `knife --version`)
-- Conda environment: tools-env (or other)
-
-## Additional Context
-
-Any other context or screenshots that help clarify the issue?
-
-## Possible Solution
-
-(Optional) Any ideas on how to fix this?
+## Additional context / Contexto adicional

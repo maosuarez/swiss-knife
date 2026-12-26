@@ -1,30 +1,32 @@
 # Swiss Knife
 
-**No quiero depender de la nube para tareas sencillas que mi propio computador puede hacer.**
+**English** | [Español](README.es.md)
 
-Generar un QR, contar las palabras de un texto o comprimir una foto no debería exigir una página con publicidad, tiempos de carga y archivos subidos a un servidor ajeno.
+**I don't want to depend on the cloud for simple tasks my own computer can do.**
 
-Sé que cada una de estas cosas se puede resolver con código o en la terminal. Pero escribir ese código o recordar esos comandos cada vez es más trabajo del que estoy dispuesto a pagar.
+Creating a QR code, counting the words in a text, or compressing a photo shouldn't require a page full of ads, loading times, and files uploaded to someone else's server.
 
-Por eso existe esta mini aplicación: me hace la vida más fácil en lo que yo necesito, y crece cuando necesito algo más.
+I know each of these things can be solved with code or in the terminal. But writing that code or remembering those commands every time is more work than I'm willing to pay for.
 
-![Pantalla de inicio de Swiss Knife](docs/inicio.png)
+That's why this small app exists: it makes my life easier in the things I need, and it grows when I need something more.
 
-## Qué hace
+![Swiss Knife home screen](docs/inicio.png)
 
-**Con ventanas y sin internet:**
+## What it does
 
-- Crear códigos QR
-- Contar palabras y revisar la ortografía en inglés y español
-- Editar y limpiar textos
-- Codificar y decodificar Base64, URL y HTML, y leer JWT
-- Comprimir imágenes y videos
+**In a window, without internet** (the interface is in Spanish):
 
-**Desde la terminal, además:** convertir archivos, editar páginas de PDF, recortar audio y video, generar contraseñas, ver o borrar los datos de una foto, verificar archivos, buscar duplicados, quitar fondos, transcribir audio y extraer el texto de una web.
+- Create QR codes
+- Count words and check spelling in English and Spanish
+- Edit and clean up text
+- Encode and decode Base64, URL, and HTML, and read JWT
+- Compress images and videos
 
-## Instalación
+**From the terminal, also:** convert files, edit PDF pages, trim audio and video, generate passwords, view or remove photo metadata, verify files, find duplicates, remove backgrounds, transcribe audio, and extract the text of a web page.
 
-Necesitas Python 3.11 o superior.
+## Installation
+
+You need Python 3.11 or later.
 
 ```bash
 git clone https://github.com/maosuarez/swiss-knife.git
@@ -32,15 +34,15 @@ cd swiss-knife
 pip install -e ".[gui,crypto]"
 ```
 
-Para abrir la aplicación:
+To open the app:
 
 ```bash
 knife-gui
 ```
 
-Algunas funciones usan programas aparte, como ffmpeg para los videos. La sección **Componentes** de la aplicación muestra qué falta y cómo instalarlo.
+Some features use separate programs, such as ffmpeg for video. The **Componentes** section of the app shows what is missing and how to install it.
 
-## En la terminal
+## In the terminal
 
 ```bash
 knife qr "https://ejemplo.com" -o qr.png
@@ -48,25 +50,25 @@ knife texts ensayo.txt --count
 knife compress foto.jpg --quality 70
 ```
 
-`knife --list` muestra todas las herramientas y `knife <herramienta> --help` explica cada una. Ningún comando sobrescribe un archivo existente si no añades `--force`.
+`knife --list` shows every tool and `knife <tool> --help` explains each one. No command overwrites an existing file unless you add `--force`.
 
-## Con Claude
+## With Claude
 
-También puedes pedirle a Claude que use estas herramientas con tus archivos, desde Claude Code o Claude Desktop. [Cómo configurarlo](MCP.md).
+You can also ask Claude to use these tools with your files, from Claude Code or Claude Desktop. [How to set it up](MCP.md).
 
-## Qué usa internet
+## What uses the internet
 
-Casi todo funciona sin conexión. Las excepciones son:
+Almost everything works offline. The exceptions are:
 
-- `fetch`, porque descarga páginas web.
-- `rembg` y `transcribe`, que descargan su modelo la primera vez.
-- `transcribe --engine google`, que es opcional y envía el audio a Google.
-- Claude, que recibe el texto o las imágenes que le devuelva cada herramienta.
+- `fetch`, because it downloads web pages.
+- `rembg` and `transcribe`, which download their model the first time.
+- `transcribe --engine google`, which is optional and sends the audio to Google.
+- Claude, which receives the text or images each tool returns.
 
-## Agregar una herramienta
+## Adding a tool
 
-Cada herramienta es un archivo independiente, así que sumar otra no afecta a las demás. La [guía para contribuir](CONTRIBUTING.md) explica cómo hacerlo.
+Each tool is an independent file, so adding one doesn't affect the others. The [contributing guide](CONTRIBUTING.md) explains how.
 
-## Licencia
+## License
 
-[MIT](LICENSE). Creado por [Mao Suárez](https://github.com/maosuarez).
+[MIT](LICENSE). Created by [Mao Suárez](https://github.com/maosuarez).

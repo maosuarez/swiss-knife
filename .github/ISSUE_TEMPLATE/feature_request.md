@@ -1,41 +1,24 @@
 ---
-name: Feature Request
-about: Suggest an idea for Swiss Knife
+name: Feature request / Proponer una función
+about: Suggest an idea for Swiss Knife / Sugiere una idea para Swiss Knife
 title: "[FEATURE] "
 labels: enhancement
 assignees: ''
 
 ---
 
-## Description
+<!-- Write in English or Spanish. / Escribe en inglés o español. -->
 
-A clear and concise description of the feature or capability you'd like to see.
+## What you need and why / Qué necesitas y por qué
 
-## Use Case
+## How it would work / Cómo funcionaría
 
-Why do you need this? What problem does it solve?
-
-## Proposed Solution
-
-How would you like this feature to work? Provide examples if possible:
 ```bash
-knife newtool input.txt --option value
+knife ...
 ```
 
-## Alternatives Considered
+## Alternatives / Alternativas
 
-Have you considered other approaches? What are the trade-offs?
+<!-- How do you solve it today? / ¿Cómo lo resuelves hoy? -->
 
-## Additional Context
-
-Any other information, mockups, or context that would help clarify this request?
-
-## Alignment with Swiss Knife Philosophy
-
-Swiss Knife is optimized for:
-- 100% local processing (no cloud)
-- Windows Terminal / PowerShell
-- One-liners and simple CLI operations
-- Minimal dependencies
-
-Does your request align with these principles?
+## Does it work offline? / ¿Funciona sin internet?

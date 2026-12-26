@@ -64,6 +64,10 @@ To add a new tool:
 
 All code, variable names, function names, and comments MUST be in Spanish (e.g., `def procesar_archivo()`, `# Procesa un archivo`). Exception: when documenting external libraries or APIs (Rich, ffmpeg, etc.), use the official English names.
 
+### Bilingual Documentation
+
+User documentation exists in English (`NAME.md`) and Spanish (`NAME.es.md`). Update both versions in the same change and keep the same sections, links, and commands. GitHub templates hold both languages in one file. Files for agents (`AGENTS.md`, `CLAUDE.md`, `skills/`, `openspec/`) stay in English only.
+
 ### Tool Isolation and No Shared State
 
 Each tool is completely independent:
