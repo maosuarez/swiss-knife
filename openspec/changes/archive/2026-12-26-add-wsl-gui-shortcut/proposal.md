@@ -13,6 +13,7 @@ Users who keep their tools inside WSL need to open the GUI from there and from t
 ### Modified Capabilities
 
 - `desktop-gui`: launch from the CLI and application menu shortcut
+- `project-conventions`: WSL 2 as a supported environment
 
 ## Impact
 

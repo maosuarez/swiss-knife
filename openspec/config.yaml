@@ -3,9 +3,9 @@ schema: spec-driven
 # Project context (optional)
 # This is shown to AI when creating artifacts.
 context: |
-  **Project:** Swiss Knife CLI — modular tool suite for Windows 11
+  **Project:** Swiss Knife CLI — modular tool suite for Windows 11 and WSL 2
 
-  **Tech Stack:** Python 3.11, conda env (tools-env), Windows PowerShell/Terminal
+  **Tech Stack:** Python 3.11, conda env (tools-env), Windows PowerShell/Terminal or a WSL shell
   System binaries: ffmpeg, pandoc, LibreOffice (installed via conda, not global)
 
   **Architecture:** Dispatcher pattern (cli.py) + standalone tool modules (tools/*.py)

@@ -52,7 +52,7 @@ Tools with optional dependencies or external binaries MUST declare them in top-l
 - **THEN** error message says "conda install -c conda-forge rembg", not "pip install"
 
 ### Requirement: Windows and conda environment specifics
-Swiss Knife is designed for Windows 11 native with Python in a conda environment (tools-env). All system binaries (ffmpeg, pandoc, libreoffice) are installed in the conda environment, not globally.
+Swiss Knife MUST support Windows 11 native, the primary target, and Linux inside WSL 2. The reference setup is Python in a conda environment (tools-env). All system binaries (ffmpeg, pandoc, libreoffice) are installed in the conda environment, not globally.
 
 #### Scenario: Tool references conda packages
 - **WHEN** tool requires ffmpeg or pandoc
